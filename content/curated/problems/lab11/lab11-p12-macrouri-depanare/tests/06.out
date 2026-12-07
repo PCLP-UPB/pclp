@@ -1,0 +1,8 @@
+MAX_CAMERE = 20
+nume = "atelier"
+lungime * latime = 1000000
+2 * (lungime + latime) = 4000
+lungime * latime / 10000.0 = 100.00
+[OK] lungime >= latime
+[OK] lungime * latime >= 90000 && latime >= 250
+nr = 1

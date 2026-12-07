@@ -1,0 +1,89 @@
+id: lab12-p15-ordinea-z
+lab: lab12
+number: 15
+title: "Harta pe dale în ordinea Z"
+difficulty: 3
+estimated_minutes: 35
+concepts: [deplasare la stânga, deplasare la dreapta, mască, ȘI pe biți, SAU pe biți, testarea unui bit, parametru de tip pointer, comportament nedefinit]
+statement: |
+  Harta unui joc are 65536 × 65536 de dale, cu coordonatele `x` (coloana) și `y` (rândul) între 0 și 65535. Ca
+  dalele apropiate pe hartă să fie apropiate și în memorie, ele se numerotează în **ordinea Z** (ordinea Morton):
+  indicele `z` al dalei `(x, y)` se obține **intercalând biții**: bitul `i` al lui `x` devine bitul `2i` al lui `z`,
+  iar bitul `i` al lui `y` devine bitul `2i + 1`.
+
+  De exemplu, pentru `x = 3` (`011`) și `y = 5` (`101`), biții lui `z`, de la bitul 5 la bitul 0, sunt
+  `y2 x2 y1 x1 y0 x0` = `1 0 0 1 1 1`, deci `z = 39`.
+
+  O proprietate utilă: un pătrat de `2^k × 2^k` dale aliniat (colțul din stânga-sus are `x` și `y` multipli de `2^k`)
+  ocupă exact un interval de indici consecutivi — cei care au în comun toți biții, mai puțin ultimii `2k`.
+
+  Comenzi (câte una pe linie):
+
+  | comandă | rezultat |
+  |---|---|
+  | `cod x y` | `cod x y -> z`, sau `cod x y -> coordonate invalide` dacă `x` sau `y` > 65535 |
+  | `decod z` | `decod z -> x y` |
+  | `vecin z D` | dala vecină în direcția `D`: `N` (`y - 1`), `S` (`y + 1`), `E` (`x + 1`), `V` (`x - 1`); afișează `vecin z D -> z2 (x2 y2)` sau `vecin z D -> in afara hartii` |
+  | `bloc z k` | pătratul aliniat de `2^k × 2^k` care conține dala `z`: `bloc z k -> z A..B, x X1..X2, y Y1..Y2`; pentru `k > 16`: `bloc z k -> k invalid` |
+
+  Orice altă linie nevidă (comandă necunoscută, argumente lipsă sau o direcție greșită) produce
+  `Comanda invalida: <primul cuvant>`. Liniile goale se ignoră.
+
+  **Restricții**
+
+  - toate numerele din intrare sunt naturale, cel mult 4294967295; cel mult 10^4 comenzi.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  cod 3 5
+  decod 39
+  vecin 39 N
+  vecin 0 V
+  bloc 39 1
+  ```
+
+  Ieșire (stdout):
+  ```
+  cod 3 5 -> 39
+  decod 39 -> 3 5
+  vecin 39 N -> 37 (3 4)
+  vecin 0 V -> in afara hartii
+  bloc 39 1 -> z 36..39, x 2..3, y 4..5
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  uint32_t codifica(uint32_t x, uint32_t y)
+  {
+      /* TODO: bitul i din x -> bitul 2i, bitul i din y -> bitul 2i + 1 */
+      return 0;
+  }
+
+  void decodifica(uint32_t z, uint32_t *x, uint32_t *y)
+  {
+      /* TODO: operatia inversa */
+  }
+
+  int main(void)
+  {
+      char linie[256], cmd[32];
+
+      while (fgets(linie, sizeof(linie), stdin) != NULL) {
+          if (sscanf(linie, "%31s", cmd) != 1)
+              continue;
+          /* TODO: cod, decod, vecin, bloc (argumentele cu sscanf(linie, "%*s %u %u", ...)) */
+      }
+      return 0;
+  }
+hints:
+  - "Lucrează bit cu bit: pentru i de la 0 la 15, bitul (x >> i) & 1 se pune pe poziția 2i, iar (y >> i) & 1 pe poziția 2i + 1, cu SAU. Decodificarea face drumul invers, citind biții pari și impari ai lui z. Funcția de decodificare întoarce două valori, deci primește doi pointeri."
+  - "Pentru vecin decodifică z, verifică marginea (x == 0 pentru V, x == 65535 pentru E etc.) înainte de a modifica coordonata și codifică din nou."
+  - "Pentru bloc construiește masca celor 2k biți de jos: (1u << 2k) - 1. Începutul intervalului este z & ~masca, sfârșitul z | masca; colțurile pătratului se obțin decodificându-le. Pentru k = 16 deplasarea ar fi cu 32 de poziții — comportament nedefinit — deci masca trebuie construită altfel (toți biții 1)."
+pitfalls:
+  - "Coordonatele sunt fără semn: x - 1 pentru x = 0 dă 4294967295, nu -1 — verifică marginea înainte de scădere."
+  - "(x >> i) & 1 << 2 * i se evaluează ca (x >> i) & (1 << (2 * i)), din cauza precedenței; pune paranteze."
+  - "1u << 32 nu este 0 — este comportament nedefinit (pe x86 dă de obicei 1)."

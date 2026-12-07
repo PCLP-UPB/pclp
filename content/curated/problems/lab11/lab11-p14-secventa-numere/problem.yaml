@@ -1,0 +1,98 @@
+id: lab11-p14-secventa-numere
+lab: lab11
+number: 14
+title: "seq: șiruri de numere din linia de comandă"
+difficulty: 2
+estimated_minutes: 25
+concepts: [parametrii liniei de comandă, argc, argv, cod de ieșire, stdlib.h, lățime de afișare, long long]
+statement: |
+  Comanda `seq` din Linux afișează un șir de numere întregi, util de exemplu pentru a numerota fișiere.
+  Scrie o variantă a ei:
+
+  ```
+  ./seq [-w] [PRIM [PAS]] ULTIM
+  ```
+
+  - cu un singur număr se afișează `1, 2, …, ULTIM`;
+  - cu două numere, `PRIM, PRIM + 1, …, ULTIM`;
+  - cu trei numere, `PRIM, PRIM + PAS, PRIM + 2·PAS, …`, cât timp valoarea nu trece de `ULTIM`
+    (pentru `PAS > 0` cât timp valoarea ≤ `ULTIM`, pentru `PAS < 0` cât timp valoarea ≥ `ULTIM`);
+    șirul poate fi vid;
+  - cu opțiunea `-w`, toate numerele se afișează pe aceeași lățime `L`, completate cu zerouri: `L` este
+    numărul maxim de caractere (inclusiv semnul `-`) al unui număr din șir, iar fiecare număr se afișează
+    ca de `printf("%0*lld", L, x)` (zerourile apar după semn: `-05`).
+
+  Un argument este **opțiune** dacă începe cu `-` și al doilea caracter există și nu este cifră (`-w`, `-x`, `--help`);
+  altfel este un **număr** (`-4` este un număr, la fel `-`). Opțiunile pot apărea oriunde printre numere,
+  iar `-w` poate apărea de mai multe ori.
+
+  **Date de intrare**
+
+  Doar argumentele din linia de comandă.
+
+  **Date de ieșire**
+
+  Numerele șirului, câte unul pe linie, și codul de ieșire 0. Verificările se fac în ordinea de mai jos; la prima
+  eroare se afișează mesajul, nu se afișează niciun număr și programul se termină cu codul 1:
+
+  1. prima opțiune diferită de `-w`: `Optiune necunoscuta: <arg>`;
+  2. numărul de argumente-număr nu este 1, 2 sau 3: `Utilizare: seq [-w] [PRIM [PAS]] ULTIM`;
+  3. primul argument-număr care nu este un întreg valid din domeniul `int` (scris în întregime ca număr,
+     nevid): `Numar invalid: <arg>`;
+  4. `PAS` egal cu 0: `Pas invalid: <arg>`.
+
+  **Restricții**
+
+  - numerele sunt în domeniul `int`, dar `x + PAS` poate depăși acest domeniu;
+  - șirul afișat are cel mult 10^5 numere.
+
+  **Exemplu**
+
+  Argumente în linia de comandă: `./seq -w 8 -3 -4`
+
+  Ieșire (stdout):
+  ```
+  08
+  05
+  02
+  -1
+  -4
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+  #include <ctype.h>
+  #include <errno.h>
+  #include <limits.h>
+
+  // intoarce 1 doar daca TOT sirul s este un int valid (si il pune in *out)
+  int parse_int(const char *s, int *out)
+  {
+      // TODO: strtol + verificarea lui end, errno si a domeniului
+      return 0;
+  }
+
+  // intoarce 1 daca s este o optiune: incepe cu '-', urmat de un caracter care nu e cifra
+  int este_optiune(const char *s)
+  {
+      // TODO
+      return 0;
+  }
+
+  int main(int argc, char *argv[])
+  {
+      // TODO: 1. separa optiunile (-w) de argumentele-numar
+      // TODO: 2. verifica numarul de argumente-numar si valideaza-le
+      // TODO: 3. stabileste PRIM, PAS, ULTIM si latimea pentru -w
+      // TODO: 4. afiseaza sirul (calcule pe long long)
+      return 0;
+  }
+hints:
+  - "Lucrează în doi pași: întâi parcurgi tot argv și separi opțiunile de numere (păstrând pointerii la șirurile-număr într-un vector mic), apoi interpretezi numerele după câte sunt (1, 2 sau 3)."
+  - "Validarea unui număr: strtol cu pointer de final (end != s și *end == '\\0'), errno == ERANGE și comparația cu INT_MIN / INT_MAX. Condiția de continuare a buclei depinde de semnul pasului: x <= ULTIM sau x >= ULTIM."
+  - "Pentru -w: valorile șirului sunt monotone, deci numărul cel mai „lung” este fie primul, fie ultimul afișat (ultimul afișat este PRIM + (ULTIM − PRIM) / PAS · PAS, dacă șirul nu e vid). Numărul de caractere al lui x îl afli cu snprintf(buf, sizeof(buf), \"%lld\", x), care întoarce lungimea. Lățimea se transmite lui printf prin *."
+pitfalls:
+  - "Cu x de tip int, x += PAS după 2147483647 depășește domeniul și bucla nu se mai oprește — folosește long long."
+  - "-4 nu este o opțiune: verifică al doilea caracter al argumentului, nu doar primul."
+  - "La -w, ultimul număr afișat nu este neapărat ULTIM (1 3 12 se oprește la 10), iar semnul minus intră în lățime (-1 are 2 caractere)."

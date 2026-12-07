@@ -1,0 +1,4 @@
+zigzag -3 -> 5
+varint 300 -> AC 02
+comprima 4 -> 8 octeti (in loc de 32): 80 C4 9F D5 0C 78 78 09
+decomprima 8 -> 1700000000 1700000060 1700000120 1700000115

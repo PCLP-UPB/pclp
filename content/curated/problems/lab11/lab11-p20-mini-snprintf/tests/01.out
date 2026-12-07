@@ -1,0 +1,12 @@
+[Ana     |   42|00042|42   |] 27
+[cod=ff/255/000000ff A! 100%] 27
+[Ana..    42|Ana   |     #|] 26
+[   Ana|000042|42 |] 18
+{Ana are 42 buc. (cod 000000ff)} 30
+[Bogdan  |  ] 27
+[cod=bee/305] 29
+[Bog..-7  |B] 22
+[Bogdan|-7  ] 16
+{Bogdan are -7 buc. (cod 00000bee)} 33
+limite: 42 caractere
+[-2147483648|   -7|-7   |-0007] 29

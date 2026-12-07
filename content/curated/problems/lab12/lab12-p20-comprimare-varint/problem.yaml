@@ -1,0 +1,112 @@
+id: lab12-p20-comprimare-varint
+lab: lab12
+number: 20
+title: "Comprimarea seriilor de timp: delta, ZigZag și varint"
+difficulty: 5
+estimated_minutes: 70
+concepts: [deplasare la stânga, deplasare la dreapta, mască, ȘI pe biți, SAU pe biți, MSB, overflow, malloc]
+statement: |
+  Un senzor trimite marcaje de timp (secunde) care cresc aproape uniform: `1700000000`, `1700000060`, `1700000120`, …
+  Stocate ca `int64_t`, ocupă câte 8 octeți, deși diferențele dintre ele sunt mici. Formatele de serializare folosite
+  în practică (Protocol Buffers, baze de date pentru serii de timp) le comprimă în trei pași:
+
+  1. **delta**: în locul fiecărei valori se păstrează diferența față de cea anterioară (prima se compară cu 0);
+  2. **ZigZag**: diferențele pot fi negative, iar un număr negativ mic are mulți biți de 1 în complement față de 2.
+     ZigZag le transformă în numere fără semn mici, alternând semnele: `0 → 0`, `-1 → 1`, `1 → 2`, `-2 → 3`, `2 → 4`, …
+     (în general `d ≥ 0 → 2d`, iar `d < 0 → -2d - 1`);
+  3. **varint**: numărul fără semn pe 64 de biți se scrie în grupe de câte **7 biți**, începând cu cei mai puțin
+     semnificativi; fiecare grupă ocupă un octet, al cărui bit 7 este 1 dacă **mai urmează** octeți și 0 pentru ultimul.
+     Exemplu: `300` = `10 0101100` (binar) → `1 0101100`, `0 0000010` → octeții `AC 02`. Numerele mai mici decât 128
+     ocupă un singur octet; cel mai mare număr pe 64 de biți ocupă 10 octeți.
+
+  Comenzile se citesc ca șiruri de cuvinte (separate prin spații albe), până la sfârșitul intrării:
+
+  - `zigzag x` (`x` întreg pe 64 de biți) → `zigzag x -> u`;
+  - `varint u` (`u` natural pe 64 de biți) → `varint u ->` urmat de octeți;
+  - `comprima n v1 … vn` → `comprima n -> B octeti (in loc de 8n):` urmat de octeții obținuți prin delta + ZigZag + varint;
+  - `decomprima k b1 … bk` (`k` octeți în hexazecimal) → `decomprima k ->` urmat de valorile decodificate, fiecare
+    precedată de un spațiu. Decodificarea se oprește la prima eroare și atunci se afișează doar
+    `decomprima k -> eroare: <mesaj>`, unde mesajul este:
+    - `secventa trunchiata` — octeții se termină în mijlocul unui varint (ultimul octet are bitul 7 setat);
+    - `varint prea lung` — un varint nu încape pe 64 de biți: are mai mult de 10 octeți, sau al 10-lea octet are
+      valoarea (fără bitul 7) mai mare decât 1;
+    - `valoare in afara domeniului` — o valoare reconstruită ar ieși din intervalul `[-10^18, 10^18]`;
+  - alt cuvânt: `Comanda necunoscuta: <cuvant>`.
+
+  Octeții se afișează în hexazecimal, 2 cifre, litere mari, fiecare precedat de un spațiu.
+
+  **Restricții**
+
+  - la `comprima`: 1 ≤ n ≤ 10^5, iar valorile sunt în `[-10^18, 10^18]`;
+  - la `decomprima`: 1 ≤ k ≤ 10^6, octeții sunt între `00` și `FF`;
+  - deplasările se fac doar pe tipuri fără semn (`uint64_t`); nu se deplasează niciodată un număr negativ.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  zigzag -3
+  varint 300
+  comprima 4 1700000000 1700000060 1700000120 1700000115
+  decomprima 8 80 C4 9F D5 0C 78 78 09
+  ```
+
+  Ieșire (stdout):
+  ```
+  zigzag -3 -> 5
+  varint 300 -> AC 02
+  comprima 4 -> 8 octeti (in loc de 32): 80 C4 9F D5 0C 78 78 09
+  decomprima 8 -> 1700000000 1700000060 1700000120 1700000115
+  ```
+
+  Diferențele sunt `1700000000, 60, 60, -5`; după ZigZag: `3400000000, 120, 120, 9`; primul număr ocupă 5 octeți,
+  celelalte câte unul.
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  uint64_t zigzag(int64_t d)
+  {
+      /* TODO: fara deplasari pe numere negative */
+      return 0;
+  }
+
+  int64_t unzigzag(uint64_t u)
+  {
+      /* TODO */
+      return 0;
+  }
+
+  int scrie_varint(uint64_t u, uint8_t *out)
+  {
+      /* TODO: intoarce numarul de octeti scrisi */
+      return 0;
+  }
+
+  /* 0 = ok, 1 = trunchiat, 2 = prea lung */
+  int citeste_varint(const uint8_t *in, int n, int *poz, uint64_t *u)
+  {
+      /* TODO */
+      return 1;
+  }
+
+  int main(void)
+  {
+      char cmd[32];
+
+      while (scanf("%31s", cmd) == 1) {
+          /* TODO: zigzag, varint, comprima, decomprima (vectori alocati dinamic) */
+      }
+      return 0;
+  }
+hints:
+  - "Varint: cât timp u ≥ 128, scrie (u & 0x7F) | 0x80 și fă u >>= 7; la final scrie u. Citirea inversă adună bucata b & 0x7F deplasată cu 7·j poziții (j = indicele octetului în varint), cu SAU, până la un octet fără bitul 7. Deplasarea trebuie făcută pe uint64_t: (uint64_t)(b & 0x7F) << (7 * j)."
+  - "ZigZag fără comportament nedefinit: pentru d ≥ 0, (uint64_t)d << 1; pentru d < 0, ((uint64_t)(-(d + 1)) << 1) | 1 (forma -(d + 1) nu depășește nici pentru cel mai mic int64_t). Invers: dacă bitul 0 al lui u este 1, valoarea este -(int64_t)(u >> 1) - 1, altfel (int64_t)(u >> 1)."
+  - "Erorile de la decomprimare: al 10-lea octet (j = 9) mai poate aduce doar bitul 63, deci bucata lui trebuie să fie 0 sau 1, iar un al 11-lea octet nu mai are loc. Pentru domeniu nu aduna direct (prec + d poate depăși int64_t): verifică întâi d > 10^18 - prec sau d < -10^18 - prec."
+pitfalls:
+  - "(d << 1) ^ (d >> 63) — formula ZigZag din documentații — deplasează un număr negativ: în C, d << 1 pentru d < 0 este comportament nedefinit, iar d >> 63 depinde de implementare."
+  - "b << (7 * j) cu b de tip uint8_t sau int: b este promovat la int, iar deplasarea cu 35, 42, … poziții pierde biți sau este nedefinită."
+  - "Afișarea unui uint64_t cu %lu nu e portabilă (pe unele platforme long are 32 de biți): convertește la unsigned long long și folosește %llu."
+  - "Vectorii pentru comprima/decomprima se alocă dinamic (n și k pot fi mari) și se eliberează după fiecare comandă."

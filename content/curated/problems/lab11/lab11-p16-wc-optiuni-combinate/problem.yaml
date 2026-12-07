@@ -1,0 +1,109 @@
+id: lab11-p16-wc-optiuni-combinate
+lab: lab11
+number: 16
+title: "wc cu opțiuni combinate"
+difficulty: 3
+estimated_minutes: 35
+concepts: [parametrii liniei de comandă, argc, argv, cod de ieșire, fișier text, fgetc, stdin, switch]
+statement: |
+  Comanda `wc` (word count) numără liniile, cuvintele și octeții dintr-un fișier. Ca la majoritatea
+  utilitarelor Unix, opțiunile de o literă se pot **combina** într-un singur argument: `wc -lw` este același
+  lucru cu `wc -l -w`. Scrie o variantă a ei:
+
+  ```
+  ./wc [-l] [-w] [-c] [fisier ...]
+  ```
+
+  - `-l` — numărul de linii (numărul de caractere `'\n'`);
+  - `-w` — numărul de cuvinte (secvențe maximale de caractere care nu sunt spații albe, în sensul lui `isspace`);
+  - `-c` — numărul de octeți.
+
+  **Opțiunile** sunt argumentele de cel puțin două caractere care încep cu `-` și apar **înaintea primului fișier**;
+  fiecare literă de după `-` este o opțiune separată (`-cwl`, `-l -c -l` sunt valide; repetarea nu contează).
+  Primul argument care nu este opțiune și toate argumentele de după el sunt nume de fișiere (chiar dacă încep cu `-`).
+  Fără nicio opțiune se afișează toate cele trei valori. Fără fișiere, se citește de la intrarea standard.
+
+  **Date de intrare**
+
+  Argumentele din linia de comandă și conținutul fișierelor (sau al intrării standard).
+
+  **Date de ieșire**
+
+  - pentru fiecare fișier, o linie cu valorile cerute, **mereu în ordinea linii, cuvinte, octeți** (indiferent de ordinea
+    opțiunilor), separate prin câte un spațiu, urmate de un spațiu și numele fișierului; la citirea din stdin, fără nume;
+  - un fișier care nu poate fi deschis: `wc: <nume>: nu pot deschide`, apoi se continuă; codul de ieșire final este 1;
+  - dacă au fost date cel puțin două nume de fișiere, la final o linie cu sumele pentru fișierele deschise, urmată de ` total`;
+  - o literă de opțiune necunoscută (prima întâlnită): `Optiune necunoscuta: -<litera>` și pe linia următoare
+    `Utilizare: wc [-l] [-w] [-c] [fisier...]`; nu se mai procesează nimic, codul de ieșire este 1.
+
+  **Restricții**
+
+  - fișierele pot avea linii oricât de lungi; ultima linie poate să nu se termine cu `'\n'`.
+
+  **Exemplu**
+
+  Argumente în linia de comandă: `./wc -wl poezie.txt lista.txt`
+
+  Fișierul `poezie.txt`:
+  ```
+  Pe langa plopii fara sot
+  Adesea am trecut;
+  Ma cunosteau vecinii toti -
+  Tu nu m-ai cunoscut.
+  ```
+
+  Fișierul `lista.txt` (ultima linie nu se termină cu `'\n'`):
+  ```
+  paine
+  lapte  oua
+
+  mere
+  ```
+
+  Ieșire (stdout):
+  ```
+  4 17 poezie.txt
+  3 4 lista.txt
+  7 21 total
+  ```
+starter: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  typedef struct {
+      int linii, cuvinte, octeti;     // ce se afiseaza (1/0)
+  } Optiuni;
+
+  typedef struct {
+      long linii, cuvinte, octeti;
+  } Contoare;
+
+  // numara liniile, cuvintele si octetii dintr-un flux deschis (fisier sau stdin)
+  Contoare numara(FILE *f)
+  {
+      Contoare c = {0, 0, 0};
+      // TODO: citeste caracter cu caracter
+      return c;
+  }
+
+  // afiseaza contoarele cerute in ordinea linii, cuvinte, octeti; nume poate fi NULL
+  void afiseaza(Contoare c, Optiuni opt, const char *nume)
+  {
+      // TODO
+  }
+
+  int main(int argc, char *argv[])
+  {
+      Optiuni opt = {0, 0, 0};
+
+      // TODO: parcurge optiunile (fiecare litera din -xyz), apoi fisierele sau stdin
+      return 0;
+  }
+hints:
+  - "Împarte argv în două zone: cât timp argumentul curent începe cu '-' și are cel puțin două caractere, e un grup de opțiuni; de la primul argument care nu respectă regula încep fișierele. Ține minte indicele unde s-a oprit bucla."
+  - "Într-un grup de opțiuni, parcurge caracterele de după '-' cu un pointer și un switch care setează câmpurile unei structuri. Dacă după parsare nicio opțiune nu e setată, setează-le pe toate trei."
+  - "Numărarea cuvintelor: o variabilă „sunt în cuvânt”; când citești un caracter care nu e spațiu alb și nu erai în cuvânt, ai găsit un cuvânt nou. Funcția numara(FILE *) lucrează la fel pentru fopen și pentru stdin. La afișare, un separator care devine \" \" după primul număr evită spațiile în plus."
+pitfalls:
+  - "Linii numărate ca „rânduri de text”: un fișier fără '\\n' final are 0 linii după definiția lui wc, nu 1."
+  - "Linia total apare după numărul de nume primite, nu după numărul de fișiere deschise cu succes."
+  - "Un argument „-l” aflat după un nume de fișier este tot un nume de fișier."

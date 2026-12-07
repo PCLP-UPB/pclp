@@ -1,0 +1,144 @@
+id: lab11-p20-mini-snprintf
+lab: lab11
+number: 20
+title: "Propriul snprintf, cu lățimi și aliniere"
+difficulty: 5
+estimated_minutes: 75
+concepts: [funcție variadică, va_list, va_start, va_arg, va_end, promovarea argumentelor, specificator de format, lățime de afișare, alocare dinamică, buffer overflow, unsigned]
+statement: |
+  `sprintf` scrie într-un buffer fără să știe cât de mare este acesta — o sursă clasică de *buffer overflow*.
+  Varianta sigură, `snprintf(buf, cap, fmt, ...)`, nu scrie niciodată mai mult de `cap` octeți. Implementează
+  propria variantă, împreună cu două funcții construite peste ea:
+
+  ```c
+  int mini_vsnprintf(char *buf, size_t cap, const char *fmt, va_list args);
+  int mini_snprintf(char *buf, size_t cap, const char *fmt, ...);
+  char *mini_asprintf(const char *fmt, ...);
+  ```
+
+  **`mini_vsnprintf`** formatează textul descris de `fmt` și:
+  - scrie în `buf` cel mult `cap - 1` caractere ale rezultatului, urmate de `'\0'` (dacă `cap == 0` nu scrie nimic,
+    iar `buf` poate fi `NULL`);
+  - întoarce **lungimea întreagă** a rezultatului, ca și cum bufferul ar fi fost suficient de mare (din valoarea
+    întoarsă se vede dacă rezultatul a fost trunchiat).
+
+  Un specificator are forma `%[indicatori][lățime][.precizie]conversie`:
+
+  | parte | semnificație |
+  |---|---|
+  | indicatorul `-` | aliniere la stânga (completare cu spații la dreapta) |
+  | indicatorul `0` | pentru `d`, `u`, `x`: completare cu zerouri la stânga, **după** semn (`-0007`); ignorat dacă apare și `-` |
+  | lățime: cifre sau `*` | lățimea minimă a câmpului; `*` o ia din argumente (`int`), iar o valoare negativă înseamnă `-` și lățimea în modul |
+  | precizie: `.` urmat de cifre sau `*` | doar pentru `s`: numărul maxim de caractere afișate din șir; `.*` o ia din argumente, iar o valoare negativă înseamnă „fără precizie” |
+  | `d` / `u` / `x` | `int` cu semn / `unsigned int` / `unsigned int` în hexazecimal cu litere mici |
+  | `s` / `c` | `char *` / caracter |
+  | `%%` | caracterul `%` |
+
+  Indicatorii pot apărea în orice ordine, de mai multe ori. Implicit, completarea se face cu spații la stânga.
+  Dacă textul este mai lung decât lățimea, se afișează întreg. Alte forme de specificatori nu apar în teste.
+
+  **`mini_snprintf`** face același lucru, dar primește argumentele direct (`...`).
+
+  **`mini_asprintf`** întoarce un șir nou, alocat dinamic **exact** cât trebuie (lungime + 1 octeți), cu rezultatul
+  formatării, sau `NULL` dacă alocarea eșuează; apelantul îl eliberează cu `free`.
+
+  În implementare **nu** ai voie să folosești funcțiile din familia `printf` (`printf`, `sprintf`, `snprintf`, `vsnprintf` …).
+  Funcția `main` din schelet (nemodificată) citește date și afișează rezultatele între paranteze drepte, urmate de
+  valoarea întoarsă.
+
+  **Date de intrare**
+
+  Linii `cap nume cantitate cod latime`, până la sfârșitul intrării sau la prima linie invalidă.
+
+  **Date de ieșire**
+
+  Cele afișate de `main`: pentru fiecare linie, rezultatele a patru apeluri `mini_snprintf` (cu bufferul de `cap`
+  octeți) și unul `mini_asprintf`; la final, două apeluri cu valori-limită.
+
+  **Restricții**
+
+  - 0 ≤ `cap` ≤ 64; `nume` are cel mult 31 de caractere, fără spații; `cantitate` în domeniul `int`,
+    `cod` în domeniul `unsigned int`; -20 ≤ `latime` ≤ 20.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  64 Ana 42 255 6
+  12 Bogdan -7 3054 -4
+  ```
+
+  Ieșire (stdout):
+  ```
+  [Ana     |   42|00042|42   |] 27
+  [cod=ff/255/000000ff A! 100%] 27
+  [Ana..    42|Ana   |     #|] 26
+  [   Ana|000042|42 |] 18
+  {Ana are 42 buc. (cod 000000ff)} 30
+  [Bogdan  |  ] 27
+  [cod=bee/305] 29
+  [Bog..-7  |B] 22
+  [Bogdan|-7  ] 16
+  {Bogdan are -7 buc. (cod 00000bee)} 33
+  limite: 42 caractere
+  [-2147483648|   -7|-7   |-0007] 29
+  ```
+
+  Pe a doua linie de intrare, bufferul are doar 12 octeți: se păstrează primele 11 caractere, dar valoarea
+  întoarsă este tot lungimea completă.
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+  #include <stdarg.h>
+  #include <limits.h>
+
+  // TODO: implementeaza cele trei functii (fara printf/sprintf/snprintf in implementare)
+  int mini_vsnprintf(char *buf, size_t cap, const char *fmt, va_list args);
+  int mini_snprintf(char *buf, size_t cap, const char *fmt, ...);
+  char *mini_asprintf(const char *fmt, ...);
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  void arata(const char *buf, int cap, int n)
+  {
+      printf("[%s] %d\n", cap > 0 ? buf : "", n);
+  }
+
+  int main(void)
+  {
+      char buf[64], nume[32];
+      int cap, cant, latime, n;
+      unsigned int cod;
+
+      while (scanf("%d %31s %d %u %d", &cap, nume, &cant, &cod, &latime) == 5) {
+          n = mini_snprintf(buf, cap, "%-8s|%5d|%05d|%-5d|", nume, cant, cant, cant);
+          arata(buf, cap, n);
+          n = mini_snprintf(buf, cap, "cod=%x/%u/%08x %c%c 100%%", cod, cod, cod, nume[0], '!');
+          arata(buf, cap, n);
+          n = mini_snprintf(buf, cap, "%.3s..%*d|%-*s|%*c|", nume, latime, cant, latime, nume, latime, '#');
+          arata(buf, cap, n);
+          n = mini_snprintf(buf, cap, "%*.*s|%0*d|%-03d|", latime, latime / 2, nume, latime, cant, cant);
+          arata(buf, cap, n);
+
+          char *s = mini_asprintf("%s are %d buc. (cod %08x)", nume, cant, cod);
+          if (s != NULL) {
+              printf("{%s} %zu\n", s, strlen(s));
+              free(s);
+          }
+      }
+      n = mini_snprintf(NULL, 0, "%d %d %u %x", INT_MIN, INT_MAX, UINT_MAX, UINT_MAX);
+      printf("limite: %d caractere\n", n);
+      n = mini_snprintf(buf, sizeof(buf), "%d|%5d|%-5d|%05d", INT_MIN, -7, -7, -7);
+      arata(buf, (int)sizeof(buf), n);
+      return 0;
+  }
+hints:
+  - "Separă „ce se scrie” de „unde se scrie”: o mică structură {buf, cap, len} și o funcție pune(c) care scrie caracterul doar dacă mai încape (len + 1 < cap), dar crește len oricum. Toată formatarea folosește doar pune(), iar la final pui '\\0' pe poziția min(len, cap - 1)."
+  - "Parsează specificatorul în etape fixe: indicatorii (cât timp vezi - sau 0), lățimea (* sau cifre), precizia (. urmat de * sau cifre), apoi conversia. Argumentele pentru * se citesc cu va_arg(args, int) în aceeași ordine în care apar în format, înaintea valorii."
+  - "Pentru numere: obține cifrele într-un buffer local (în ordine inversă), calculează lungimea cu tot cu semnul, apoi umplutura = lățime − lungime; ordinea de scriere este: spații (aliniere la dreapta fără 0), semn, zerouri (cu 0), cifre, spații (cu -). Modulul lui INT_MIN se calculează pe unsigned (0u − (unsigned)v). mini_snprintf și mini_asprintf doar construiesc va_list și apelează mini_vsnprintf — asprintf de două ori: o dată cu cap = 0 ca să afle lungimea, apoi, după un nou va_start, în bufferul alocat."
+pitfalls:
+  - "O va_list deja parcursă nu se poate refolosi: pentru a doua trecere din mini_asprintf ai nevoie de va_end și un nou va_start (sau de va_copy)."
+  - "-v pentru v = INT_MIN depășește domeniul int (comportament nedefinit)."
+  - "Zerourile de completare se pun după semn: %05d pentru -7 dă -0007, nu 000-7."
+  - "Dacă te oprești din numărat când bufferul s-a umplut, valoarea întoarsă este greșită — trebuie să fie lungimea completă."
+  - "va_arg(args, char) pentru %c este comportament nedefinit (char este promovat la int)."

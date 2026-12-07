@@ -1,0 +1,8 @@
+cod 65536 1
+cod 1 70000
+vecin 5 X
+vecin 5 NE
+teleport 1 2
+cod 4
+
+decod 12

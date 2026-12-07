@@ -1,0 +1,5 @@
+[AVERTISMENT] prag necunoscut 'info', folosesc INFO
+[INFO] lab: sub 0 grade (-0.4)
+[EROARE] boiler: SUPRAINCALZIRE 99.9, opresc ventilatorul
+[INFO] 2 citiri, 1 alarme (50%)
+Afisate: DEBUG=0 INFO=2 AVERTISMENT=1 EROARE=1; ascunse: 3

@@ -1,0 +1,12 @@
+[Maria   |99999|9999] 27
+[cod=ffff/65535/0000] 31
+[Mar..              ] 68
+[               Mari] 48
+{Maria are 99999 buc. (cod 0000ffff)} 35
+[Maria   |   -1|-0001|-1   |] 27
+[cod=1/1/00000001 M! 100%] 24
+[Mar..-1                  |Maria               |#              ] 68
+[Maria               |-1                  |-1 |] 46
+{Maria are -1 buc. (cod 00000001)} 32
+limite: 42 caractere
+[-2147483648|   -7|-7   |-0007] 29

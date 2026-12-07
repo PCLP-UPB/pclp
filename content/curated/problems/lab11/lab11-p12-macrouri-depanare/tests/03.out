@@ -1,0 +1,8 @@
+MAX_CAMERE = 20
+nume = "birou"
+lungime * latime = 100000
+2 * (lungime + latime) = 1300
+lungime * latime / 10000.0 = 10.00
+[ESUAT] lungime >= latime
+[OK] lungime * latime >= 90000 && latime >= 250
+nr = 1

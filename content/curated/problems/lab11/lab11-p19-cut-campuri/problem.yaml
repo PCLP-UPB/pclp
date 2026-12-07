@@ -1,0 +1,118 @@
+id: lab11-p19-cut-campuri
+lab: lab11
+number: 19
+title: "cut: extragerea coloanelor dintr-un fișier"
+difficulty: 4
+estimated_minutes: 50
+concepts: [parametrii liniei de comandă, argc, argv, cod de ieșire, fișier text, fgets, stdin, strchr, structură]
+statement: |
+  Comanda `cut` extrage anumite coloane (câmpuri) din fiecare linie a unui fișier — de exemplu, doar numele și
+  nota de la examen dintr-un catalog salvat ca CSV. Scrie o variantă a ei:
+
+  ```
+  ./cut -f LISTA [-d C] [-s] [fisier]
+  ```
+
+  Câmpurile unei linii sunt bucățile dintre apariții ale **delimitatorului** (implicit caracterul tab, `'\t'`),
+  numerotate de la 1; două delimitatoare consecutive delimitează un câmp vid.
+
+  - `-f LISTA` — câmpurile de afișat. `LISTA` conține elemente separate prin virgulă, fiecare de forma `N` (câmpul N),
+    `N-M` (câmpurile N…M), `N-` (de la N până la ultimul) sau `-M` (de la 1 la M). `N` și `M` sunt scrise doar cu
+    cifre, au valori între 1 și 1000, iar `N ≤ M`; niciun element nu este vid.
+  - `-d C` — delimitatorul este caracterul `C` (valoarea trebuie să aibă exact un caracter);
+  - `-s` — liniile care nu conțin delimitatorul nu se afișează.
+
+  Valoarea unei opțiuni poate fi **lipită** de ea (`-f1,3`, `-d,`) sau poate fi argumentul următor, oricare ar fi el (`-f 1,3`, `-d ,`, `-f -3`).
+  Opțiunile și numele fișierului pot apărea în orice ordine; dacă o opțiune apare de mai multe ori, ultima câștigă.
+  Un argument este opțiune dacă începe cu `-` și are cel puțin două caractere; altfel este nume de fișier.
+  Fără fișier, se citește de la intrarea standard.
+
+  **Date de intrare**
+
+  Argumentele din linia de comandă și liniile fișierului (sau ale intrării standard).
+
+  **Date de ieșire**
+
+  Pentru fiecare linie:
+  - dacă nu conține delimitatorul: linia întreagă (sau nimic, cu `-s`);
+  - altfel: câmpurile selectate, **în ordinea crescătoare a numerelor lor**, fiecare o singură dată, separate prin
+    delimitator (dacă niciun câmp selectat nu există în linie, o linie goală).
+
+  Fiecare linie afișată se termină cu `'\n'` (și ultima, chiar dacă în fișier nu avea).
+
+  Erori (se afișează mesajul și programul se termină cu codul 1). Argumentele se parcurg de la stânga la dreapta,
+  iar prima problemă întâlnită decide mesajul:
+  - opțiune diferită de `-f`, `-d`, `-s`: `Optiune necunoscuta: <arg>`;
+  - `-f` sau `-d` pe ultima poziție, fără valoare: `Lipseste valoarea pentru -f` (respectiv `-d`);
+  - listă greșită: `Lista invalida: <LISTA>`; delimitator greșit: `Delimitator invalid: <valoare>`;
+  - al doilea nume de fișier: `Utilizare: cut -f LISTA [-d C] [-s] [fisier]`.
+
+  După parcurgere: dacă lipsește `-f`, același mesaj `Utilizare: ...`; un fișier care nu poate fi deschis:
+  `cut: nu pot deschide <nume>`.
+
+  **Restricții**
+
+  - liniile au cel mult 1000 de caractere (fără `'\n'`).
+
+  **Exemplu**
+
+  Argumente în linia de comandă: `./cut -d , -f 1,4- note.csv`
+
+  Fișierul `note.csv`:
+  ```
+  nume,grupa,lab,test,examen
+  Ana,311CA,9,8,7
+  Dan,312CA,10,6,5
+  # comentariu fara virgule
+  Ela,313CA,7,9
+  ```
+
+  Ieșire (stdout):
+  ```
+  nume,test,examen
+  Ana,8,7
+  Dan,6,5
+  # comentariu fara virgule
+  Ela,9
+  ```
+starter: |
+  #include <stdio.h>
+  #include <string.h>
+  #include <ctype.h>
+
+  #define MAX_CAMP 1000
+  #define MAX_LINIE 1000
+
+  typedef struct {
+      int ales[MAX_CAMP + 1];     // ales[k] = 1 daca se afiseaza campul k
+      int de_la;                  // pentru "N-": toate campurile >= de_la (0 = nefolosit)
+  } Selectie;
+
+  // interpreteaza LISTA (de ex. "1,3-5,7-,-2"); intoarce 0 daca e invalida
+  int parse_lista(const char *lista, Selectie *sel)
+  {
+      // TODO
+      return 0;
+  }
+
+  // afiseaza campurile selectate din fiecare linie a lui f
+  void proceseaza(FILE *f, const Selectie *sel, char delim, int doar_cu_delim)
+  {
+      // TODO
+  }
+
+  int main(int argc, char *argv[])
+  {
+      // TODO: parcurge argumentele (optiuni cu valoare lipita sau separata, cel mult un fisier),
+      //       verifica erorile in ordinea din enunt, apoi proceseaza fisierul sau stdin
+      return 0;
+  }
+hints:
+  - "Problema are trei părți independente: parsarea argumentelor, interpretarea listei de câmpuri și tăierea liniilor. Scrie și testează fiecare funcție separat (de exemplu, parse_lista cu câteva șiruri scrise direct în main)."
+  - "Pentru o opțiune ca -f: dacă argv[i][2] != '\\0', valoarea este argv[i] + 2; altfel este argv[i + 1] (dacă există), iar i trebuie avansat încă o dată. Lista se transformă într-un vector de marcaje ales[1..1000] plus o limită de_la pentru elementele de forma N-; astfel ordinea și duplicatele din listă nu mai contează."
+  - "Linia se parcurge cu strchr(început, delim): fiecare apel îți dă sfârșitul câmpului curent (sau NULL la ultimul câmp). Un câmp se poate afișa fără copiere cu printf(\"%.*s\", lungime, început). Pune delimitatorul înaintea fiecărui câmp afișat, cu excepția primului."
+pitfalls:
+  - "strtok sare peste delimitatorii consecutivi, deci pierde câmpurile vide (x,,y are 3 câmpuri)."
+  - "atoi/strtol acceptă semne și spații: elementele listei trebuie verificate caracter cu caracter (0, 1,,2, 3-1, +2 sunt invalide)."
+  - "Câmpurile se afișează în ordinea numerelor, nu în ordinea din listă: -f 3,1 afișează câmpul 1, apoi câmpul 3."
+  - "Nu uita '\\n'-ul rămas de la fgets la sfârșitul ultimului câmp."

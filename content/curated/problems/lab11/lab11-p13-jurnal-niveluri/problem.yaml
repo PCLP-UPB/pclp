@@ -1,0 +1,113 @@
+id: lab11-p13-jurnal-niveluri
+lab: lab11
+number: 13
+title: "Jurnal cu niveluri de importanță"
+difficulty: 2
+estimated_minutes: 25
+concepts: [funcție variadică, stdarg.h, va_list, va_start, va_end, logging, nivel de logare]
+statement: |
+  Un sistem de monitorizare a temperaturii scrie mesaje într-un jurnal (log). Fiecare mesaj are un **nivel**:
+  `DEBUG` < `INFO` < `AVERTISMENT` < `EROARE`. Un prag global decide ce se afișează: mesajele cu nivel
+  **mai mic** decât pragul sunt ascunse (dar numărate).
+
+  Implementează funcțiile din schelet, **fără a modifica funcția `main`**:
+
+  - `const char *nume_nivel(int nivel)` — numele nivelului (`"DEBUG"`, `"INFO"`, `"AVERTISMENT"`, `"EROARE"`);
+  - `int nivel_din_text(const char *text)` — nivelul al cărui nume este exact `text` (cu majuscule), sau `-1`;
+  - `void jurnal(int nivel, const char *fmt, ...)` — dacă `nivel >= prag`, afișează `[NUME] ` urmat de mesajul
+    formatat ca de `printf(fmt, ...)` și de `'\n'`, apoi crește `afisate[nivel]`; altfel doar crește `ascunse`;
+  - `void jurnal_daca(int conditie, int nivel, const char *fmt, ...)` — la fel ca `jurnal`, dar numai dacă
+    `conditie` este nenulă; dacă `conditie` este 0, nu face nimic (mesajul nu se numără nici ca ascuns);
+  - `void vjurnal(int nivel, const char *fmt, va_list args)` — partea comună, apelată de ambele funcții de mai sus.
+
+  Formatarea mesajului nu se face de mână: folosește `vprintf`, varianta lui `printf` care primește
+  argumentele într-o `va_list`.
+
+  **Date de intrare**
+
+  Pe prima poziție, pragul (unul dintre cele patru nume). Urmează perechi `senzor temperatura` până la sfârșitul
+  intrării (sau până la prima pereche invalidă).
+
+  **Date de ieșire**
+
+  Cele afișate de `main` (vezi scheletul). Dacă pragul citit nu este un nume valid, rămâne `INFO`.
+
+  **Restricții**
+
+  - numele au cel mult 31 de caractere, fără spații; temperaturile sunt numere reale cu cel mult o zecimală,
+    în intervalul [-100, 200].
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  INFO
+  hol 21.5
+  cuptor 52.3
+  server 34.0
+  terasa -4.2
+  ```
+
+  Ieșire (stdout):
+  ```
+  [EROARE] cuptor: SUPRAINCALZIRE 52.3, opresc ventilatorul
+  [AVERTISMENT] server: temperatura ridicata (34.0 >= 30)
+  [INFO] terasa: sub 0 grade (-4.2)
+  [INFO] 4 citiri, 1 alarme (25%)
+  Afisate: DEBUG=0 INFO=2 AVERTISMENT=1 EROARE=1; ascunse: 5
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdarg.h>
+  #include <string.h>
+
+  enum { DEBUG, INFO, AVERTISMENT, EROARE, NR_NIVELURI };
+
+  int prag = INFO;                // mesajele cu nivel < prag nu se afiseaza
+  int afisate[NR_NIVELURI];       // cate mesaje s-au afisat pe fiecare nivel
+  int ascunse;                    // cate mesaje au fost sub prag
+
+  // TODO: implementeaza functiile de mai jos
+  const char *nume_nivel(int nivel);          // "DEBUG", "INFO", "AVERTISMENT", "EROARE"
+  int nivel_din_text(const char *text);       // nivelul cu acest nume sau -1
+  void vjurnal(int nivel, const char *fmt, va_list args);
+  void jurnal(int nivel, const char *fmt, ...);
+  void jurnal_daca(int conditie, int nivel, const char *fmt, ...);
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  int main(void)
+  {
+      char text[32] = "", senzor[32];
+      double temp;
+      int nr = 0, alarme = 0;
+
+      if (scanf("%31s", text) == 1 && nivel_din_text(text) >= 0)
+          prag = nivel_din_text(text);
+      else
+          jurnal(AVERTISMENT, "prag necunoscut '%s', folosesc %s", text, nume_nivel(prag));
+
+      while (scanf("%31s %lf", senzor, &temp) == 2) {
+          nr++;
+          jurnal(DEBUG, "citire #%d: %s = %.1f", nr, senzor, temp);
+          jurnal_daca(temp < 0.0, INFO, "%s: sub 0 grade (%+.1f)", senzor, temp);
+          jurnal_daca(temp >= 30.0 && temp < 50.0, AVERTISMENT,
+                      "%s: temperatura ridicata (%.1f >= %d)", senzor, temp, 30);
+          jurnal_daca(temp >= 50.0, EROARE, "%s: SUPRAINCALZIRE %.1f, opresc %s",
+                      senzor, temp, "ventilatorul");
+          alarme += temp >= 50.0;
+      }
+      jurnal(INFO, "%d citiri, %d alarme (%d%%)", nr, alarme, nr > 0 ? 100 * alarme / nr : 0);
+      jurnal(DEBUG, "gata");
+
+      printf("Afisate: DEBUG=%d INFO=%d AVERTISMENT=%d EROARE=%d; ascunse: %d\n",
+             afisate[DEBUG], afisate[INFO], afisate[AVERTISMENT], afisate[EROARE], ascunse);
+      return 0;
+  }
+hints:
+  - "O funcție variadică nu poate „pasa mai departe” pe ... altei funcții variadice. Soluția standard: o funcție care primește o va_list (ca vprintf) și funcții „subțiri” care doar construiesc lista."
+  - "În jurnal: va_list args; va_start(args, fmt); vjurnal(nivel, fmt, args); va_end(args). jurnal_daca face același lucru, dar doar când condiția e adevărată — ultimul parametru fix este tot fmt."
+  - "În vjurnal: compară nivelul cu pragul; dacă se afișează, scrie întâi prefixul [NUME] cu printf, apoi mesajul cu vprintf(fmt, args), apoi '\\n'. Numele nivelurilor pot sta într-un vector de șiruri indexat cu valoarea enumerării."
+pitfalls:
+  - "Apelul jurnal(nivel, fmt, args) din jurnal_daca (cu va_list pe post de argument variabil) compilează, dar e greșit: printf ar interpreta va_list ca pe primul argument al formatului."
+  - "va_start(args, conditie) în jurnal_daca: al doilea argument trebuie să fie ULTIMUL parametru fix (fmt)."
+  - "Mesajele cu condiție falsă nu sunt „ascunse”: nu le număra."

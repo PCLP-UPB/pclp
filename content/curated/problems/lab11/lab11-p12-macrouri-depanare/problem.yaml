@@ -1,0 +1,103 @@
+id: lab11-p12-macrouri-depanare
+lab: lab11
+number: 12
+title: "Macro-uri care se afișează singure"
+difficulty: 1
+estimated_minutes: 20
+concepts: ["#define", macro, preprocesor, substituție textuală, constantă simbolică, specificator de format]
+statement: |
+  Când depanezi un program, scrii des linii ca `printf("arie = %d\n", arie);` — numele expresiei apare de
+  două ori și trebuie ținut sincronizat de mână. Preprocesorul poate face asta pentru tine: în corpul unui
+  macro, `#param` produce un **șir literal** cu textul argumentului, exact cum a fost scris în apel
+  (spațiile de la capete se elimină, iar cele din interior se reduc la câte unul).
+
+  Completează scheletul cu patru macro-uri de depanare, **fără a modifica funcția `main`**:
+
+  | macro | afișează (urmat de `'\n'`) |
+  |---|---|
+  | `SHOW_INT(e)` | `<textul lui e> = <valoarea lui e>` (întreg, `%d`) |
+  | `SHOW_DBL(e)` | `<textul lui e> = <valoarea lui e>` (real, cu exact două zecimale) |
+  | `SHOW_STR(s)` | `<textul lui s> = "<șirul s>"` |
+  | `CHECK(cond)` | `[OK] <textul lui cond>` dacă condiția este adevărată, altfel `[ESUAT] <textul lui cond>` |
+
+  Programul primește dimensiunile camerelor unui apartament (în centimetri) și le verifică.
+  Observă în `main` că macro-urile sunt folosite și cu argumente care sunt ele însele macro-uri (`MAX_CAMERE`),
+  și între `if` și `else` fără acolade.
+
+  **Date de intrare**
+
+  Cel mult 20 de camere (restul intrării se ignoră), câte una pe linie: `nume lungime latime`, până la sfârșitul intrării
+  sau până la prima linie care nu respectă formatul.
+
+  **Date de ieșire**
+
+  Cele afișate de `main` (vezi scheletul).
+
+  **Restricții**
+
+  - `nume` are cel mult 31 de caractere, fără spații; 1 ≤ `lungime`, `latime` ≤ 2000.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  sufragerie 520 380
+  baie 240 180
+  ```
+
+  Ieșire (stdout):
+  ```
+  MAX_CAMERE = 20
+  nume = "sufragerie"
+  lungime * latime = 197600
+  2 * (lungime + latime) = 1800
+  lungime * latime / 10000.0 = 19.76
+  [OK] lungime >= latime
+  [OK] lungime * latime >= 90000 && latime >= 250
+  nume = "baie"
+  lungime * latime = 43200
+  2 * (lungime + latime) = 840
+  lungime * latime / 10000.0 = 4.32
+  [OK] lungime >= latime
+  [ESUAT] lungime * latime >= 90000 && latime >= 250
+  nr = 2
+  ```
+starter: |
+  #include <stdio.h>
+
+  #define MAX_CAMERE 20
+
+  // TODO: definește macro-urile SHOW_INT(e), SHOW_DBL(e), SHOW_STR(s) și CHECK(cond)
+  // (folosește operatorul # pentru a obține textul argumentului)
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  int main(void)
+  {
+      char nume[32];
+      int lungime, latime;    // in centimetri
+      int nr = 0;
+
+      SHOW_INT(MAX_CAMERE);
+      while (nr < MAX_CAMERE && scanf("%31s %d %d", nume, &lungime, &latime) == 3) {
+          nr++;
+          SHOW_STR(nume);
+          SHOW_INT(lungime * latime);
+          SHOW_INT( 2 * (lungime + latime) );
+          SHOW_DBL(lungime * latime / 10000.0);
+          CHECK(lungime >= latime);
+          CHECK(lungime * latime >= 90000 && latime >= 250);
+      }
+      if (nr == 0)
+          CHECK(nr > 0);
+      else
+          SHOW_INT(nr);
+      return 0;
+  }
+hints:
+  - "În corpul unui macro, #e devine șirul literal cu textul argumentului: pentru SHOW_INT(a + b), #e este \"a + b\". Iar două șiruri literale scrise unul lângă altul sunt lipite de compilator într-unul singur."
+  - "Fiecare macro poate fi un singur apel printf: formatul se obține lipind #e de restul formatului, iar valoarea se transmite ca argument (pusă între paranteze). Pentru CHECK, alege textul OK/ESUAT cu operatorul condițional."
+  - "SHOW_INT(MAX_CAMERE) trebuie să afișeze numele MAX_CAMERE, nu 20: argumentul unui # nu este expandat înainte de transformarea în șir. Dacă macro-ul tău e un bloc { ... }, construcția if (...) CHECK(...); else ... nu mai compilează — un singur apel de funcție nu are această problemă."
+pitfalls:
+  - "Ghilimelele din SHOW_STR trebuie scrise în format ca \\\" — altfel se termină șirul literal."
+  - "SHOW_DBL primește aici o expresie double; %d sau %f fără precizie nu dau ieșirea cerută."
+  - "Un ; pus la finalul definiției produce ;; după expansiune, iar între if și else asta înseamnă eroare de compilare."

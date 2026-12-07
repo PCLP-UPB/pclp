@@ -1,0 +1,6 @@
+[DEBUG] citire #1: a = 1.0
+[DEBUG] citire #2: b = 2.0
+[DEBUG] citire #3: c = 3.0
+[INFO] 3 citiri, 0 alarme (0%)
+[DEBUG] gata
+Afisate: DEBUG=4 INFO=1 AVERTISMENT=0 EROARE=0; ascunse: 0

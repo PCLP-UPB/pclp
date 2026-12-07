@@ -1,0 +1,9 @@
+abc: 3 litere distincte (0x0000007)
+def: 3 litere distincte (0x0000038)
+xyz: 3 litere distincte (0x3800000)
+ghi: 3 litere distincte (0x00001C0)
+In toate cuvintele: -
+In cel putin unul: abcdefghixyz
+Lipsesc: jklmnopqrstuvw
+Pangrama: nu
+Perechi fara litere comune: 6

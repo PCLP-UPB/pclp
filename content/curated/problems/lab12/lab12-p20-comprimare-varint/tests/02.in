@@ -1,0 +1,11 @@
+zigzag 0
+zigzag -1
+zigzag 1
+zigzag 9223372036854775807
+zigzag -9223372036854775808
+varint 0
+varint 127
+varint 128
+varint 16383
+varint 16384
+varint 18446744073709551615

@@ -1,0 +1,142 @@
+id: lab11-p15-meniu-x-macro
+lab: lab11
+number: 15
+title: "Meniul cafenelei generat cu X-macro"
+difficulty: 3
+estimated_minutes: 35
+concepts: [preprocesor, macro, "#define", substituție textuală, macro pe mai multe linii, compilare condiționată, "#if", enumerare, vector de pointeri la șiruri]
+statement: |
+  Programul de casă al unei cafenele are nevoie de trei liste paralele: o enumerare cu codurile produselor,
+  un vector cu numele lor (pentru afișare) și un vector cu prețurile. Dacă sunt scrise de mână, la primul
+  produs nou adăugat cineva uită să actualizeze una dintre ele. Tehnica **X-macro** rezolvă problema:
+  meniul este scris **o singură dată**, ca o listă de apeluri ale unui macro `X` primit ca parametru:
+
+  ```c
+  #define MENIU(X) \
+      X(ESPRESSO, 850) \
+      X(LATTE, 1200) \
+      ...
+  ```
+
+  Fiecare listă se obține apelând `MENIU` cu un alt macro ajutător, care spune ce devine o linie `X(cod, pret)`.
+  În corpul unui macro, `#cod` produce șirul `"ESPRESSO"`, iar `P_##cod` lipește două bucăți într-un singur
+  identificator: `P_ESPRESSO`.
+
+  Completează scheletul, **fără a modifica funcția `main`** și fără a scrie de mână numele sau prețurile încă o dată:
+
+  1. generează cu `MENIU` enumerarea `enum Produs { P_ESPRESSO, …, NR_PRODUSE }`, vectorul `NUME_PRODUS` și vectorul `PRET`;
+  2. `int cauta_produs(const char *nume)` — indicele produsului cu acest nume, **fără a ține cont de majuscule** (`latte`,
+     `Latte` și `LATTE` sunt același produs; `lat` nu este), sau `-1`;
+  3. `void afiseaza_suma(int bani)` — afișează suma în lei, cu exact două zecimale (`1250` → `12.50`, `85` → `0.85`), fără `'\n'`;
+  4. `void afiseaza_bon(const int cantitati[])` — afișează bonul:
+     - linia `Bon:`;
+     - pentru fiecare produs comandat (cantitate > 0), **în ordinea din meniu**: `  <cantitate> x <COD> = <valoare>`;
+     - dacă nu s-a comandat nimic: `  (niciun produs)`, apoi `TOTAL: 0.00`;
+     - altfel, dacă `REDUCERE_PROCENT > 0` (testat cu `#if`, la compilare): `Subtotal: <suma>`,
+       `Reducere <P>%: -<reducere>`, unde reducerea în bani este `subtotal · P / 100` (împărțire întreagă);
+       apoi `TOTAL: <subtotal − reducere>`. Pentru `REDUCERE_PROCENT` egal cu 0 lipsesc liniile `Subtotal` și `Reducere`.
+
+  **Date de intrare**
+
+  Comenzi `cantitate produs`, până la sfârșitul intrării.
+
+  **Date de ieșire**
+
+  Cele afișate de `main` și de funcțiile tale (vezi scheletul și exemplul).
+
+  **Restricții**
+
+  - numele produselor au cel mult 31 de caractere, fără spații; cantitățile sunt întregi din [-1000, 1000];
+  - în teste, `REDUCERE_PROCENT` are valoarea din schelet (10), dar programul trebuie să funcționeze și cu 0
+    sau cu alt procent, și cu orice meniu.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  2 espresso
+  1 Croissant
+  1 frappe
+  1 ESPRESSO
+  ```
+
+  Ieșire (stdout):
+  ```
+  Meniu (6 produse):
+    ESPRESSO    8.50
+    LATTE       12.00
+    CAPPUCCINO  11.50
+    CEAI        7.00
+    CROISSANT   9.00
+    LIMONADA    13.50
+  Recomandarea zilei: CAPPUCCINO
+  Produs necunoscut: frappe
+  Bon:
+    3 x ESPRESSO = 25.50
+    1 x CROISSANT = 9.00
+  Subtotal: 34.50
+  Reducere 10%: -3.45
+  TOTAL: 31.05
+  ```
+starter: |
+  #include <stdio.h>
+  #include <string.h>
+  #include <ctype.h>
+
+  // Meniul cafenelei: X(COD, pret in bani). Un produs nou = o singura linie noua.
+  #define MENIU(X) \
+      X(ESPRESSO, 850) \
+      X(LATTE, 1200) \
+      X(CAPPUCCINO, 1150) \
+      X(CEAI, 700) \
+      X(CROISSANT, 900) \
+      X(LIMONADA, 1350)
+
+  #define REDUCERE_PROCENT 10     // 0 = fara reducere
+
+  // TODO: definește macro-uri ajutătoare (de ex. CA_ENUM, CA_NUME, CA_PRET) și generează cu MENIU(...):
+  //   enum Produs { P_ESPRESSO, P_LATTE, ..., NR_PRODUSE };
+  //   const char *NUME_PRODUS[NR_PRODUSE] = { "ESPRESSO", "LATTE", ... };
+  //   const int PRET[NR_PRODUSE] = { 850, 1200, ... };
+  // Numele produselor si preturile NU se scriu a doua oara de mana.
+
+  // TODO: implementeaza functiile
+  int cauta_produs(const char *nume);             // indicele produsului (fara diferenta majuscule/minuscule) sau -1
+  void afiseaza_suma(int bani);                   // 1250 -> "12.50" (fara '\n')
+  void afiseaza_bon(const int cantitati[]);       // bonul, ca in enunt
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  int main(void)
+  {
+      int cantitati[NR_PRODUSE] = {0};
+      char nume[32];
+      int cant;
+
+      printf("Meniu (%d produse):\n", NR_PRODUSE);
+      for (int i = 0; i < NR_PRODUSE; i++) {
+          printf("  %-12s", NUME_PRODUS[i]);
+          afiseaza_suma(PRET[i]);
+          printf("\n");
+      }
+      printf("Recomandarea zilei: %s\n", NUME_PRODUS[P_CAPPUCCINO]);
+
+      while (scanf("%d %31s", &cant, nume) == 2) {
+          int p = cauta_produs(nume);
+          if (p < 0)
+              printf("Produs necunoscut: %s\n", nume);
+          else if (cant <= 0)
+              printf("Cantitate invalida: %d %s\n", cant, nume);
+          else
+              cantitati[p] += cant;
+      }
+      afiseaza_bon(cantitati);
+      return 0;
+  }
+hints:
+  - "Scrie de mână, pe hârtie, în ce se transformă MENIU(CA_NUME) dacă #define CA_NUME(cod, pret) #cod, — o listă de șiruri separate prin virgulă, exact ce trebuie între acoladele unui inițializator de vector."
+  - "Pentru enumerare, macro-ul ajutător produce P_##cod urmat de virgulă; pune NR_PRODUSE după MENIU(...), ca ultimă constantă: valoarea ei va fi automat numărul de produse. Verifică rezultatul cu gcc -E."
+  - "Sumele se țin în bani (int), nu în lei (double): partea întreagă este bani / 100, zecimalele bani % 100 afișate cu %02d. Pentru comparația fără majuscule, compară caracterele după tolower, până la terminatorul unuia dintre șiruri."
+pitfalls:
+  - "Un \\ la final de linie continuă macro-ul; o linie fără \\ sau un comentariu // în interiorul definiției îl rup (// „înghite” tot restul macro-ului)."
+  - "strcmp face diferența între LATTE și latte; iar o comparație doar pe prefix ar accepta și lat."
+  - "printf(\"%d.%d\", ...) afișează 8.5 în loc de 8.50 și 0.5 în loc de 0.05."

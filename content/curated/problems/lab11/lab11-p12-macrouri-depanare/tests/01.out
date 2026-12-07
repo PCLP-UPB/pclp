@@ -1,0 +1,14 @@
+MAX_CAMERE = 20
+nume = "sufragerie"
+lungime * latime = 197600
+2 * (lungime + latime) = 1800
+lungime * latime / 10000.0 = 19.76
+[OK] lungime >= latime
+[OK] lungime * latime >= 90000 && latime >= 250
+nume = "baie"
+lungime * latime = 43200
+2 * (lungime + latime) = 840
+lungime * latime / 10000.0 = 4.32
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nr = 2

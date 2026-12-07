@@ -1,0 +1,82 @@
+id: lab11-p11-media-notelor
+lab: lab11
+number: 11
+title: "Media notelor din linia de comandă"
+difficulty: 1
+estimated_minutes: 15
+concepts: [parametrii liniei de comandă, argc, argv, cod de ieșire, stdlib.h]
+statement: |
+  La sfârșitul unui laborator, asistentul vrea să afle rapid media unui student fără să deschidă vreo
+  aplicație: scrie notele direct în linia de comandă.
+
+  ```
+  ./medie 9 10 7 8a 10 0
+  ```
+
+  Scrie programul `medie`. Fiecare argument ar trebui să fie o notă: un număr întreg între 1 și 10, scris
+  **în întregime** ca număr (conversia cu `strtol` în baza 10 trebuie să consume tot argumentul). Argumentele
+  care nu respectă regula (de exemplu `8a`, `9.5`, `0`, `11` sau argumentul vid) se ignoră, dar se semnalează.
+
+  **Date de intrare**
+
+  Doar argumentele din linia de comandă (nu se citește nimic de la tastatură).
+
+  **Date de ieșire**
+
+  - pentru fiecare argument invalid, în ordinea în care apar: `Ignorat: <argument>`;
+  - apoi, dacă există cel puțin o notă validă, liniile:
+    ```
+    Note valide: K
+    Media: M
+    Minim: a
+    Maxim: b
+    ```
+    unde `M` este media aritmetică a notelor valide, cu exact două zecimale; programul se termină cu codul 0;
+  - dacă nu există nicio notă validă: `Nicio nota valida` și codul de ieșire 1;
+  - dacă programul este lansat fără niciun argument: doar `Utilizare: medie nota1 [nota2 ...]` și codul de ieșire 1.
+
+  **Restricții**
+
+  - cel mult 100 de argumente, fiecare de cel mult 100 de caractere;
+  - un argument poate fi vid sau poate conține un număr prea mare chiar și pentru `long`.
+
+  **Exemplu**
+
+  Argumente în linia de comandă: `./medie 9 10 7 8a 10 0`
+
+  Ieșire (stdout):
+  ```
+  Ignorat: 8a
+  Ignorat: 0
+  Note valide: 4
+  Media: 9.00
+  Minim: 7
+  Maxim: 10
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  // intoarce 1 daca tot sirul s este un intreg intre 1 si 10 (si il pune in *nota), altfel 0
+  int nota_valida(const char *s, int *nota)
+  {
+      // TODO: strtol + verificarea pointerului de final si a intervalului
+      return 0;
+  }
+
+  int main(int argc, char *argv[])
+  {
+      // TODO: mesajul de utilizare daca lipsesc argumentele (cod de iesire 1)
+      // TODO: parcurge argv[1] .. argv[argc - 1], semnaleaza argumentele invalide,
+      //       calculeaza numarul, suma, minimul si maximul notelor valide
+      // TODO: afiseaza rezultatul sau "Nicio nota valida" (cod de iesire 1)
+      return 0;
+  }
+hints:
+  - "Argumentele utile sunt argv[1] … argv[argc - 1]; fiecare este un șir de caractere care trebuie convertit în număr."
+  - "strtol(s, &end, 10) lasă în end adresa primului caracter neconvertit: argumentul e un număr întreg complet doar dacă end != s (s-a citit cel puțin o cifră) și *end == '\\0' (nu a rămas nimic)."
+  - "Separă verificarea într-o funcție nota_valida care întoarce 0/1 și pune nota printr-un pointer. Media se calculează împărțind suma la numărul de note ca double: (double)suma / k."
+pitfalls:
+  - "atoi(\"8a\") întoarce 8 și atoi(\"abc\") întoarce 0 fără nicio eroare — nu poți deosebi o notă greșită de una corectă."
+  - "suma / k cu ambii operanzi int face împărțire întreagă: media 9.25 ar deveni 9.00."
+  - "Pentru argumentul vid, strtol nu citește nimic (end == s); fără această verificare argumentul ar fi considerat nota 0."

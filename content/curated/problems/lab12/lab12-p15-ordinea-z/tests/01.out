@@ -1,0 +1,5 @@
+cod 3 5 -> 39
+decod 39 -> 3 5
+vecin 39 N -> 37 (3 4)
+vecin 0 V -> in afara hartii
+bloc 39 1 -> z 36..39, x 2..3, y 4..5

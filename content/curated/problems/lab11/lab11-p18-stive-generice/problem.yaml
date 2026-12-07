@@ -1,0 +1,185 @@
+id: lab11-p18-stive-generice
+lab: lab11
+number: 18
+title: "Stive pentru orice tip, generate de preprocesor"
+difficulty: 4
+estimated_minutes: 45
+concepts: [preprocesor, macro, macro pe mai multe linii, "#ifndef", substituție textuală, stivă, vector extensibil, realloc, dublarea capacității]
+statement: |
+  În C nu există șabloane (templates): o stivă de `int` și una de `double` au cod aproape identic, dar trebuie
+  scrise separat. Preprocesorul poate genera acest cod: un macro primește **tipul** ca parametru, iar operatorul
+  `##` lipește bucăți de identificatori, astfel încât `Stiva_##TIP` devine `Stiva_int` sau `Stiva_double`.
+
+  Scrie macro-ul `DEFINESTE_STIVA(TIP)` care, apelat o singură dată pentru un tip, generează (exemplu pentru `int`):
+
+  - tipul `Stiva_int` — structură cu câmpurile `int *v` (elementele, alocate dinamic), `int n` (numărul de
+    elemente) și `int cap` (capacitatea alocată);
+  - `void stiva_int_init(Stiva_int *s)` — stivă goală: `v = NULL`, `n = 0`, `cap = 0`;
+  - `int stiva_int_goala(const Stiva_int *s)` — 1 dacă stiva e goală, altfel 0;
+  - `void stiva_int_push(Stiva_int *s, int x)` — adaugă `x` în vârf; dacă stiva e plină, capacitatea devine
+    `CAPACITATE_INITIALA` (dacă era 0) sau se **dublează**, cu `realloc`;
+  - `int stiva_int_pop(Stiva_int *s, int *x)` — scoate vârful în `*x` și întoarce 1, sau întoarce 0 dacă stiva e goală;
+  - `int stiva_int_varf(const Stiva_int *s, int *x)` — ca `pop`, dar fără a scoate elementul;
+  - `void stiva_int_elibereaza(Stiva_int *s)` — eliberează memoria și lasă stiva în starea de după `init`.
+
+  Funcția `main` și funcțiile ajutătoare din schelet (nemodificate) folosesc `DEFINESTE_STIVA(int)` și
+  `DEFINESTE_STIVA(double)`: o stivă de numere reale evaluează expresii în **forma poloneză postfixată**
+  (`3 4 + 2 *` înseamnă `(3 + 4) · 2`), iar o stivă de întregi împerechează parantezele unui text.
+  La final se afișează capacitățile stivelor, ca să se vadă regula de creștere.
+
+  **Date de intrare**
+
+  Comenzi, până la sfârșitul intrării:
+
+  - `rpn t1 t2 ... ;` — o expresie postfixată, cu tokenii (numere reale sau `+ - * /`) separați prin spații, terminată cu `;`;
+  - `paranteze <text>` — restul liniei este textul analizat.
+
+  **Date de ieșire**
+
+  Cele afișate de schelet: `rpn: <valoare>` sau `rpn: expresie invalida`; pentru paranteze, perechile
+  `(deschidere,inchidere)` (poziții numerotate de la 0) în ordinea închiderii, `)i?` pentru o paranteză închisă fără
+  pereche și, la final, `(i?` pentru fiecare paranteză rămasă deschisă (de la cea mai recentă).
+
+  **Restricții**
+
+  - textul are cel mult 255 de caractere; o expresie are cel mult 1000 de tokeni;
+  - `CAPACITATE_INITIALA` are în teste valoarea din schelet (4).
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  rpn 3 4 + 2 * ;
+  paranteze f(a, (b + c)) * (d
+  rpn 1 2 3 ;
+  ```
+
+  Ieșire (stdout):
+  ```
+  rpn: 14.00
+  paranteze: (5,11) (1,12) (16?
+  rpn: expresie invalida
+  capacitati: double=4 int=4
+  dupa eliberare: double=0 int=0
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  #ifndef CAPACITATE_INITIALA
+  #define CAPACITATE_INITIALA 4
+  #endif
+
+  // TODO: definește macro-ul DEFINESTE_STIVA(TIP), care generează, pentru TIP = int:
+  //
+  //   typedef struct { int *v; int n; int cap; } Stiva_int;
+  //   void stiva_int_init(Stiva_int *s);
+  //   int  stiva_int_goala(const Stiva_int *s);
+  //   void stiva_int_push(Stiva_int *s, int x);
+  //   int  stiva_int_pop(Stiva_int *s, int *x);
+  //   int  stiva_int_varf(const Stiva_int *s, int *x);
+  //   void stiva_int_elibereaza(Stiva_int *s);
+  //
+  // (și analog pentru orice alt TIP format dintr-un singur cuvânt: double, char ...)
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  DEFINESTE_STIVA(int)
+  DEFINESTE_STIVA(double)
+
+  // evalueaza o expresie in forma poloneza postfixata, citita token cu token pana la ";"
+  void rpn(Stiva_double *st)
+  {
+      char tok[64];
+      int ok = 1;
+      double a, b, r;
+
+      while (scanf("%63s", tok) == 1 && strcmp(tok, ";") != 0) {
+          if (!ok)
+              continue;   // expresia e deja gresita: doar consumam restul
+          if (strlen(tok) == 1 && strchr("+-*/", tok[0]) != NULL) {
+              if (!stiva_double_pop(st, &b) || !stiva_double_pop(st, &a)) {
+                  ok = 0;
+                  continue;
+              }
+              if (tok[0] == '+')
+                  r = a + b;
+              else if (tok[0] == '-')
+                  r = a - b;
+              else if (tok[0] == '*')
+                  r = a * b;
+              else if (b == 0) {
+                  ok = 0;
+                  continue;
+              } else
+                  r = a / b;
+              stiva_double_push(st, r);
+          } else {
+              char *end;
+              double x = strtod(tok, &end);
+              if (*end != '\0') {
+                  ok = 0;
+                  continue;
+              }
+              stiva_double_push(st, x);
+          }
+      }
+      if (ok && st->n == 1 && stiva_double_varf(st, &r))
+          printf("rpn: %.2f\n", r);
+      else
+          printf("rpn: expresie invalida\n");
+      while (!stiva_double_goala(st))     // golim stiva pentru expresia urmatoare
+          stiva_double_pop(st, &r);
+  }
+
+  // afiseaza perechile de paranteze (deschidere,inchidere) in ordinea inchiderii,
+  // apoi pozitiile parantezelor ramase fara pereche
+  void paranteze(Stiva_int *st, const char *text)
+  {
+      int poz;
+
+      printf("paranteze:");
+      for (int i = 0; text[i] != '\0'; i++) {
+          if (text[i] == '(')
+              stiva_int_push(st, i);
+          else if (text[i] == ')') {
+              if (stiva_int_pop(st, &poz))
+                  printf(" (%d,%d)", poz, i);
+              else
+                  printf(" )%d?", i);
+          }
+      }
+      while (stiva_int_pop(st, &poz))
+          printf(" (%d?", poz);
+      printf("\n");
+  }
+
+  int main(void)
+  {
+      char cmd[16], text[256];
+      Stiva_double numere;
+      Stiva_int deschise;
+
+      stiva_double_init(&numere);
+      stiva_int_init(&deschise);
+      while (scanf("%15s", cmd) == 1) {
+          if (strcmp(cmd, "rpn") == 0)
+              rpn(&numere);
+          else if (strcmp(cmd, "paranteze") == 0 && scanf(" %255[^\n]", text) == 1)
+              paranteze(&deschise, text);
+      }
+      printf("capacitati: double=%d int=%d\n", numere.cap, deschise.cap);
+      stiva_double_elibereaza(&numere);
+      stiva_int_elibereaza(&deschise);
+      printf("dupa eliberare: double=%d int=%d\n", numere.cap, deschise.cap);
+      return 0;
+  }
+hints:
+  - "Scrie întâi de mână, fără macro, Stiva_int și cele șapte funcții pentru int, și verifică-le cu main-ul dat (comentează temporar partea cu double). Apoi transformă codul în macro: înlocuiește int cu TIP acolo unde e vorba de tipul elementelor."
+  - "Numele generate se lipesc cu ##: Stiva_##TIP, stiva_##TIP##_push. Corpul macro-ului se întinde pe mai multe linii: fiecare linie (inclusiv cele goale dintre funcții) se termină cu \\. În interior folosește doar comentarii /* ... */ — un // ar „înghiți” restul macro-ului."
+  - "La push: dacă n == cap, calculează noua capacitate (CAPACITATE_INITIALA sau 2 · cap), apelează realloc într-un pointer auxiliar și abia apoi actualizează v și cap. La elibereaza, după free poți apela funcția init generată pentru același tip. Dacă ceva nu compilează, gcc -E îți arată codul generat."
+pitfalls:
+  - "La pop, vârful este pe poziția n − 1, nu n: dacă citești înainte să micșorezi n, iei un element din afara stivei."
+  - "realloc(s->v, cap * sizeof(TIP)) cu cap încă vechi nu mărește nimic; actualizează capacitatea înainte sau folosește variabila nouă."
+  - "TIP trebuie să fie un singur identificator: DEFINESTE_STIVA(char *) sau DEFINESTE_STIVA(long long) nu pot produce nume valide — se folosește un typedef."
+  - "Uitarea lui \\ pe o linie termină macro-ul mai devreme și dă erori greu de înțeles."

@@ -1,0 +1,83 @@
+id: lab12-p12-bit-de-paritate
+lab: lab12
+number: 12
+title: "Bitul de paritate pe linia serială"
+difficulty: 1
+estimated_minutes: 20
+concepts: [SAU-EXCLUSIV pe biți, deplasare la dreapta, deplasare la stânga, ȘI pe biți, SAU pe biți, MSB, cod ASCII, fgets]
+statement: |
+  O placă de dezvoltare trimite text pe o linie serială. Caracterele ASCII au doar 7 biți utili (bitul 7 este 0),
+  așa că bitul 7 al fiecărui octet este folosit ca **bit de paritate pară**: se alege astfel încât octetul trimis să aibă
+  un număr **par** de biți de 1. Dacă pe drum se inversează un singur bit, receptorul observă imediat un octet cu un
+  număr impar de biți de 1.
+
+  De exemplu, `'C'` = `0x43` = `01000011` are trei biți de 1, deci se trimite cu bitul 7 setat: `11000011` = `0xC3`.
+  `'P'` = `0x50` = `01010000` are doi biți de 1 și se trimite neschimbat.
+
+  După fiecare mesaj se trimite și un **octet de control**: XOR-ul tuturor octeților trimiși (deja cu bitul de paritate).
+
+  **Date de intrare**
+
+  Mai multe linii de text, până la sfârșitul intrării. Fiecare linie nevidă este un mesaj (toate caracterele lui,
+  inclusiv spațiile). Liniile goale se ignoră.
+
+  **Date de ieșire**
+
+  Pentru fiecare mesaj, o linie cu octeții trimiși, în hexazecimal (2 cifre, litere mari), separați prin câte un spațiu,
+  urmați de ` -> control HH`.
+
+  **Restricții**
+
+  - liniile au cel mult 1000 de caractere ASCII printabile (coduri 32–126);
+  - numărarea biților și calculul parității se fac cu operații pe biți (fără `%` și `/`).
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  PCLP
+  Salut!
+  ```
+
+  Ieșire (stdout):
+  ```
+  50 C3 CC 50 -> control 0F
+  53 E1 6C F5 74 21 -> control 7E
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  /* 1 daca x are un numar impar de biti de 1, 0 altfel */
+  unsigned int paritate(uint8_t x)
+  {
+      /* TODO */
+      return 0;
+  }
+
+  /* caracterul c cu bitul de paritate pus pe pozitia 7 */
+  uint8_t codifica(uint8_t c)
+  {
+      /* TODO */
+      return c;
+  }
+
+  int main(void)
+  {
+      char linie[1002];
+
+      while (fgets(linie, sizeof(linie), stdin) != NULL) {
+          linie[strcspn(linie, "\r\n")] = '\0';
+          /* TODO: ignora liniile goale; afiseaza octetii codificati si octetul de control */
+      }
+      return 0;
+  }
+hints:
+  - "Paritatea unui număr se poate afla parcurgând biții: pornește de la p = 0 și, pentru fiecare bit de 1, inversează p (p ^= 1). Biții se iau pe rând cu x & 1 și x >>= 1."
+  - "Octetul trimis este c | (p << 7): bitul de paritate se adaugă cu SAU pe poziția 7, restul biților rămân neschimbați."
+  - "Octetul de control pornește de la 0 și se actualizează cu control ^= octet pentru fiecare octet trimis. Afișarea cu %02X cere un unsigned int, deci convertește octetul înainte."
+pitfalls:
+  - "Folosirea lui char (cu semn) pentru octetul codificat: valorile peste 127 devin negative, iar %02X afișează FFFFFFC3 în loc de C3. Folosește uint8_t sau unsigned char."
+  - "fgets păstrează '\\n' la final; dacă nu îl elimini, el ajunge codificat ca un octet în plus (0x0A)."
+  - "Spațiul este și el un caracter al mesajului: 0x20 are un singur bit de 1, deci se trimite ca 0xA0."

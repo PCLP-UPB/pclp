@@ -1,0 +1,11 @@
+cod 65535 65535 -> 4294967295
+decod 4294967295 -> 65535 65535
+cod 0 0 -> 0
+decod 0 -> 0 0
+cod 65535 0 -> 1431655765
+cod 0 65535 -> 2863311530
+vecin 4294967295 E -> in afara hartii
+vecin 4294967295 S -> in afara hartii
+vecin 4294967295 V -> 4294967294 (65534 65535)
+vecin 1431655765 N -> in afara hartii
+vecin 2863311530 V -> in afara hartii

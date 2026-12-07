@@ -1,0 +1,105 @@
+id: lab12-p17-cursuri-optionale
+lab: lab12
+number: 17
+title: "Pachetul de cursuri opționale"
+difficulty: 3
+estimated_minutes: 40
+concepts: [bitset, mască, testarea unui bit, deplasare la stânga, ȘI pe biți, SAU pe biți, vector de structuri, buclă imbricată]
+statement: |
+  În anul 2 poți alege oricâte cursuri opționale dintr-o listă de `n`, cu condiția ca **totalul creditelor** să fie
+  între `Cmin` și `Cmax` (inclusiv). Unele perechi de cursuri se țin în același interval orar și nu pot fi alese
+  împreună. Fiecare curs are și un scor de **interes** (cât de mult îți place).
+
+  Cum `n ≤ 20`, toate alegerile posibile se pot încerca: o alegere este o **submulțime** a cursurilor, reprezentată
+  printr-o mască de `n` biți (bitul `i` este 1 dacă se alege cursul `i`, în ordinea citirii). Măștile `0, 1, …, 2^n - 1`
+  sunt exact toate submulțimile.
+
+  Determină câte alegeri sunt **valide** (fără conflicte și cu creditele în interval) și care este cea mai bună:
+  interes total maxim; la egalitate, cu mai puține credite; la egalitate și aici, cea cu **masca cea mai mică**
+  (ca număr). Mulțimea vidă este o alegere ca oricare alta (validă dacă `Cmin = 0`).
+
+  **Date de intrare**
+
+  Pe prima linie `n Cmin Cmax`. Urmează `n` linii `nume credite interes`. Apoi `m`, numărul de conflicte, și `m` linii
+  `nume1 nume2` (două cursuri diferite, care există în listă).
+
+  **Date de ieșire**
+
+  ```
+  Variante valide: V
+  Alegerea: <cursurile alese, in ordinea citirii, fiecare precedat de un spatiu, sau " -">
+  Credite: C, interes: I
+  ```
+  Dacă nu există nicio alegere validă, a doua linie este `Nicio varianta valida`, iar a treia lipsește.
+
+  **Restricții**
+
+  - 1 ≤ n ≤ 20; 0 ≤ Cmin ≤ Cmax ≤ 1000; creditele între 1 și 30; interesul între 0 și 100;
+  - numele sunt distincte, au cel mult 20 de caractere, fără spații; 0 ≤ m ≤ n(n-1)/2.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  5 10 15
+  Robotica 5 8
+  Grafica 4 6
+  Securitate 6 9
+  Fotografie 3 4
+  Astronomie 2 3
+  2
+  Robotica Securitate
+  Grafica Fotografie
+  ```
+
+  Ieșire (stdout):
+  ```
+  Variante valide: 5
+  Alegerea: Grafica Securitate Astronomie
+  Credite: 12, interes: 18
+  ```
+
+  Robotica + Securitate și Grafica + Fotografie sunt în conflict. Dintre cele 5 alegeri valide, Grafica + Securitate +
+  Astronomie are 12 credite și interesul maxim, 18.
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  #define NMAX 20
+
+  typedef struct {
+      char nume[21];
+      int credite;
+      int interes;
+  } Curs;
+
+  int cauta_curs(const Curs *c, int n, const char *nume)
+  {
+      /* TODO */
+      return -1;
+  }
+
+  int main(void)
+  {
+      Curs c[NMAX];
+      uint32_t conflict[NMAX] = { 0 };  /* conflict[i]: masca cursurilor incompatibile cu i */
+      int n, cmin, cmax, m;
+
+      scanf("%d %d %d", &n, &cmin, &cmax);
+      /* TODO: citire cursuri si conflicte */
+
+      for (uint32_t s = 0; s < (1u << n); s++) {
+          /* TODO: s este o alegere; verifica-o si pastreaz-o pe cea mai buna */
+      }
+      /* TODO: afisare */
+      return 0;
+  }
+hints:
+  - "Cursul i face parte din alegerea s dacă (s >> i) & 1 este 1 (sau s & (1u << i) este nenul). Pentru fiecare mască parcurgi cele n poziții și aduni creditele și interesul cursurilor alese."
+  - "Ține conflictele tot ca măști: pentru o pereche (i, j) setezi bitul j în conflict[i] și bitul i în conflict[j]. Alegerea s are un conflict dacă există un curs i ales pentru care s & conflict[i] este nenul."
+  - "Parcurgând măștile crescător, la egalitate de interes și credite prima mască găsită este și cea mai mică — actualizează cea mai bună alegere doar la o îmbunătățire strictă. 2^20 · 20 ≈ 2 · 10^7 operații, suficient de rapid."
+pitfalls:
+  - "s & conflict[i] != 0 se evaluează ca s & (conflict[i] != 0) — pune paranteze."
+  - "Inițializarea celei mai bune alegeri cu interes 0 și masca 0 fără un indicator „am găsit”: mulțimea vidă ar apărea ca soluție chiar dacă nu e validă (Cmin > 0)."
+  - "Bucla for (s = 0; s < (1 << n); s++) cu s de tip int merge pentru n ≤ 20, dar obișnuiește-te cu 1u și tipuri fără semn pentru măști."

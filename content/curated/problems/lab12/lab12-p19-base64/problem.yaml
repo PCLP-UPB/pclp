@@ -1,0 +1,104 @@
+id: lab12-p19-base64
+lab: lab12
+number: 19
+title: "Codificarea Base64"
+difficulty: 4
+estimated_minutes: 50
+concepts: [deplasare la stânga, deplasare la dreapta, mască, ȘI pe biți, SAU pe biți, cod ASCII, fgets, șir de caractere]
+statement: |
+  Atașamentele din e-mailuri și imaginile din paginile web sunt adesea transmise în **Base64**: datele binare sunt
+  rescrise folosind doar 64 de caractere „sigure”:
+
+  ```
+  ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+  ```
+  (`A` = 0, …, `Z` = 25, `a` = 26, …, `z` = 51, `0` = 52, …, `9` = 61, `+` = 62, `/` = 63).
+
+  **Codificare.** Octeții se iau în grupe de câte 3 (24 de biți), care se împart în 4 bucăți de câte 6 biți, de la cei mai
+  semnificativi; fiecare bucată devine un caracter. Exemplu: `Man` = `0x4D 0x61 0x6E` = `010011 010110 000101 101110`
+  = 19, 22, 5, 46 = `TWFu`. Dacă la final rămân 1 sau 2 octeți, se completează cu biți 0 până la un multiplu de 6 biți,
+  iar grupa de 4 caractere se completează cu `=`: un octet dă 2 caractere + `==`, doi octeți dau 3 caractere + `=`.
+
+  **Decodificare.** Un text Base64 este **valid** dacă:
+
+  - are lungimea nenulă și multiplu de 4;
+  - conține doar caractere din alfabet, plus `=` doar la final: fie ultimul caracter, fie ultimele două;
+  - biții de completare (biții nefolosiți ai ultimului caracter dinaintea lui `=`) sunt 0 — de exemplu `QQ==` este valid,
+    dar `QR==` nu.
+
+  **Date de intrare**
+
+  Linii de forma `comanda argument`, unde argumentul este tot restul liniei, după primul spațiu (poate conține spații):
+
+  - `codifica <text>` — afișează textul codificat în Base64;
+  - `decodifica <b64>` — dacă argumentul nu este valid, afișează `invalid`. Altfel, dacă toți octeții decodificați sunt
+    caractere printabile (coduri 32–126), afișează `text: <textul>`; dacă nu, `octeti:` urmat de octeți în hexa
+    (2 cifre, litere mari), fiecare precedat de un spațiu;
+  - liniile goale se ignoră; altă comandă: `Comanda necunoscuta: <comanda>`.
+
+  **Restricții**
+
+  - liniile au cel mult 1050 de caractere ASCII; textul de codificat are cel puțin un caracter;
+  - lipsa argumentului la `decodifica` înseamnă un text vid, deci `invalid`.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  codifica Man
+  codifica PCLP
+  decodifica UENMUA==
+  decodifica UENMUA=
+  ```
+
+  Ieșire (stdout):
+  ```
+  TWFu
+  UENMUA==
+  text: PCLP
+  invalid
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  const char ALFABET[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+  int valoare(char c)
+  {
+      /* TODO: 0..63, sau -1 pentru un caracter care nu e in alfabet */
+      return -1;
+  }
+
+  void codifica(const uint8_t *in, int n, char *out)
+  {
+      /* TODO */
+  }
+
+  int decodifica(const char *s, uint8_t *out)
+  {
+      /* TODO: numarul de octeti decodificati, sau -1 daca s nu e valid */
+      return -1;
+  }
+
+  int main(void)
+  {
+      char linie[1100], rezultat[2200];
+      uint8_t octeti[1100];
+
+      while (fgets(linie, sizeof(linie), stdin) != NULL) {
+          linie[strcspn(linie, "\r\n")] = '\0';
+          /* TODO: separa comanda de argument (strchr dupa primul spatiu) */
+      }
+      return 0;
+  }
+hints:
+  - "Lucrează cu grupe: pune 3 octeți într-un uint32_t, (o0 << 16) | (o1 << 8) | o2, apoi extrage cele 4 bucăți de 6 biți cu (grup >> 18) & 0x3F, (grup >> 12) & 0x3F, (grup >> 6) & 0x3F și grup & 0x3F. Pentru grupa finală incompletă, octeții lipsă sunt 0."
+  - "La decodificare, construiește grupul invers: grup = (grup << 6) | valoare(c) pentru fiecare dintre cele 4 caractere (un = contribuie cu 6 biți de 0), apoi octeții sunt grup >> 16, grup >> 8 și grup, fiecare & 0xFF. Cu un = la final iau doar primii 2 octeți, cu == doar primul."
+  - "Verificarea biților de completare: cu un = trebuie ca octetul de jos al grupului să fie 0 (grup & 0xFF), cu == ultimii 16 biți (grup & 0xFFFF). Valoarea unui caracter se poate afla din intervale ('A'..'Z', 'a'..'z', '0'..'9') sau cu strchr(ALFABET, c)."
+pitfalls:
+  - "Textul se citește în char (cu semn): un caracter peste 127 deplasat la stânga dă valori negative. Convertește la unsigned char / uint8_t."
+  - "strchr(ALFABET, '\\0') găsește terminatorul șirului și nu întoarce NULL — verifică separat sfârșitul șirului."
+  - "Un = în mijlocul textului (QQ==QUJD) sau pe primele două poziții ale unei grupe (A===) face textul invalid."
+  - "Octeții decodificați pot conține 0: nu îi afișa cu %s, care s-ar opri la primul 0 — de aceea există formatul octeti:."

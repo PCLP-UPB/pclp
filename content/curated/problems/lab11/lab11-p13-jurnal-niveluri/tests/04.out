@@ -1,0 +1,4 @@
+[AVERTISMENT] prag necunoscut 'TRACE', folosesc INFO
+[AVERTISMENT] server: temperatura ridicata (31.4 >= 30)
+[INFO] 2 citiri, 0 alarme (0%)
+Afisate: DEBUG=0 INFO=1 AVERTISMENT=2 EROARE=0; ascunse: 3

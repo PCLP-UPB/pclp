@@ -1,0 +1,8 @@
+MAX_CAMERE = 20
+nume = "sala"
+lungime * latime = 90000
+2 * (lungime + latime) = 1500
+lungime * latime / 10000.0 = 9.00
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nr = 1

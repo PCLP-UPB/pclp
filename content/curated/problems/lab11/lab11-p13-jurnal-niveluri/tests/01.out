@@ -1,0 +1,5 @@
+[EROARE] cuptor: SUPRAINCALZIRE 52.3, opresc ventilatorul
+[AVERTISMENT] server: temperatura ridicata (34.0 >= 30)
+[INFO] terasa: sub 0 grade (-4.2)
+[INFO] 4 citiri, 1 alarme (25%)
+Afisate: DEBUG=0 INFO=2 AVERTISMENT=1 EROARE=1; ascunse: 5

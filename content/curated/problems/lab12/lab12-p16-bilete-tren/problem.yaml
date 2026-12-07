@@ -1,0 +1,103 @@
+id: lab12-p16-bilete-tren
+lab: lab12
+number: 16
+title: "Bilete de tren împachetate în 32 de biți"
+difficulty: 3
+estimated_minutes: 40
+concepts: [mască, deplasare la stânga, deplasare la dreapta, ȘI pe biți, SAU pe biți, negare pe biți, resetarea unui bit, "%x"]
+statement: |
+  Un operator feroviar tipărește pe fiecare bilet un cod QR care conține un singur număr de 32 de biți. În el sunt
+  **împachetate** toate datele biletului, plus o sumă de control care face falsificarea mai dificilă:
+
+  | biți | câmp | valori |
+  |---|---|---|
+  | 31–29 | control | numărul de biți de 1 din biții 28–0, modulo 8 |
+  | 28–15 | tren | 1 … 16383 |
+  | 14–10 | vagon | 1 … 31 |
+  | 9–3 | loc | 1 … 127 |
+  | 2 | clasa | 1 pentru clasa 1, 0 pentru clasa 2 |
+  | 1–0 | reducere | 0 `fara`, 1 `student`, 2 `pensionar`, 3 `copil` |
+
+  Un cod este **valid** dacă suma de control se potrivește și tren, vagon, loc sunt nenule.
+
+  Comenzi:
+
+  - `emite T V L C R` — trenul, vagonul, locul, clasa (1 sau 2) și reducerea (unul dintre cele 4 cuvinte).
+    Afișează `bilet HHHHHHHH`, sau `emite: date invalide` dacă o valoare nu respectă tabelul;
+  - `verifica H` — codul `H` în hexazecimal (litere mari sau mici). Dacă e valid, afișează
+    `HHHHHHHH: tren T, vagon V, loc L, clasa C, reducere R`, altfel `HHHHHHHH: bilet falsificat`;
+  - `schimba-loc H V L` — controlorul mută călătorul pe alt loc: dacă `H` nu este valid, afișează
+    `HHHHHHHH: bilet falsificat`; dacă `V` sau `L` nu respectă tabelul, `schimba-loc: date invalide`; altfel înlocuiește
+    vagonul și locul (celelalte câmpuri rămân neschimbate), recalculează controlul și afișează `bilet HHHHHHHH`, apoi
+    linia de descriere a noului bilet (ca la `verifica`);
+  - orice alt cuvânt (fără argumente): `Comanda necunoscuta: <cuvant>`.
+
+  Codurile se afișează pe exact 8 cifre hexazecimale, cu litere mari.
+
+  **Restricții**
+
+  - numerele din comenzi sunt naturale și încap în `unsigned int`; cel mult 10^4 comenzi.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  emite 1735 4 52 2 student
+  verifica 836391A1
+  verifica 836395A1
+  ```
+
+  Ieșire (stdout):
+  ```
+  bilet 836391A1
+  836391A1: tren 1735, vagon 4, loc 52, clasa 2, reducere student
+  836395A1: bilet falsificat
+  ```
+
+  Primul bilet: tren `1735` = `0x6C7`, vagon 4, loc 52, clasa 2 (bit 0), reducere `student` (1). Biții 28–0 conțin
+  12 biți de 1, iar 12 modulo 8 = 4, deci controlul (biții 31–29) este `100`. În ultimul cod este inversat bitul 10
+  (vagonul devine 5), iar controlul nu se mai potrivește.
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  /* pozitia si latimea fiecarui camp: completati si restul */
+  #define CTRL_POZ 29
+  #define CTRL_LAT 3
+
+  uint32_t citeste_camp(uint32_t cod, int poz, int lat)
+  {
+      /* TODO */
+      return 0;
+  }
+
+  uint32_t scrie_camp(uint32_t cod, int poz, int lat, uint32_t val)
+  {
+      /* TODO: sterge campul, apoi scrie val */
+      return cod;
+  }
+
+  uint32_t control(uint32_t cod)
+  {
+      /* TODO: bitii de 1 din bitii 28..0, modulo 8 */
+      return 0;
+  }
+
+  int main(void)
+  {
+      char cmd[32];
+
+      while (scanf("%31s", cmd) == 1) {
+          /* TODO: emite, verifica, schimba-loc */
+      }
+      return 0;
+  }
+hints:
+  - "Scrie două funcții generale pentru un câmp de lățime lat aflat de la bitul poz: citirea, (cod >> poz) & ((1u << lat) - 1), și scrierea, care întâi șterge câmpul cu o mască negată și apoi pune valoarea deplasată cu SAU. Toate câmpurile se tratează apoi la fel."
+  - "Controlul se calculează pe cod & ((1u << 29) - 1) — doar biții 28–0 — numărând biții de 1 și păstrând ultimii 3 biți ai rezultatului (& 7 este același lucru cu modulo 8)."
+  - "Pentru schimba-loc nu construi biletul de la zero: pleacă de la codul primit, rescrie câmpurile vagon și loc cu funcția de scriere, apoi rescrie câmpul de control cu valoarea recalculată."
+pitfalls:
+  - "Scrierea unui câmp doar cu SAU, fără ștergerea lui în prealabil, amestecă biții vechi cu cei noi."
+  - "Controlul trebuie calculat fără biții 31–29: altfel el depinde de propria valoare."
+  - "Citirea codului cu %d sau %u în loc de %x; afișarea cu %x (litere mici) sau fără completare cu zerouri (%08X)."

@@ -1,0 +1,12 @@
+decomprima 2 80 80
+decomprima 3 02 04 FF
+decomprima 10 FF FF FF FF FF FF FF FF FF 01
+decomprima 10 FF FF FF FF FF FF FF FF FF 02
+decomprima 11 80 80 80 80 80 80 80 80 80 80 00
+decomprima 10 80 80 80 80 80 80 80 80 80 00
+decomprima 9 80 80 A0 F6 F4 AC DB E0 1B
+decomprima 9 82 80 A0 F6 F4 AC DB E0 1B
+decomprima 9 FF FF 9F F6 F4 AC DB E0 1B
+decomprima 9 81 80 A0 F6 F4 AC DB E0 1B
+decomprima 18 80 80 A0 F6 F4 AC DB E0 1B 01 00 00 00 00 00 00 00 00
+decomprima 1 00

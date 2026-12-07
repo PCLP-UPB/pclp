@@ -1,0 +1,123 @@
+id: lab12-p18-caii-pe-tabla
+lab: lab12
+number: 18
+title: "Caii pe tabla de șah, pe 64 de biți"
+difficulty: 4
+estimated_minutes: 50
+concepts: [bitset, mască, deplasare la stânga, deplasare la dreapta, ȘI pe biți, SAU pe biți, negare pe biți, optimizare cu operații pe biți]
+statement: |
+  Programele de șah rapide reprezintă tabla ca **bitboard**: un `uint64_t` în care fiecare dintre cele 64 de pătrate
+  are un bit. Pătratul de pe coloana `f` (`a` = 0, …, `h` = 7) și linia `r` (1 … 8) este bitul `(r - 1) * 8 + f`: `a1` este
+  bitul 0, `h1` bitul 7, `a2` bitul 8, …, `h8` bitul 63.
+
+  Avantajul: pătratele atacate de **toți** caii deodată se obțin cu 8 deplasări. Un salt „două linii în sus, o coloană
+  la dreapta” înseamnă `+17` în indice, adică `b << 17`; dar un cal de pe coloana `h` ar ajunge astfel pe coloana `a` a
+  liniei următoare, așa că rezultatul se filtrează cu o **mască** ce elimină coloana `a`. Celelalte 7 salturi sunt
+  `+15`, `+10`, `+6` (deplasări la stânga) și `-6`, `-10`, `-15`, `-17` (deplasări la dreapta), fiecare cu masca potrivită.
+
+  Se dă o poziție: `C` = cal alb, `A` = altă piesă albă, `n` = piesă neagră, `.` = pătrat liber. Determină:
+
+  - mulțimea pieselor albe și a pieselor negre, ca bitboard-uri;
+  - numărul de pătrate atacate de cel puțin un cal alb (inclusiv pătrate ocupate de piese albe);
+  - numărul total de **mutări posibile** ale cailor: pentru fiecare cal, pătratele atacate de el care nu sunt ocupate
+    de piese albe (o mutare pe un pătrat cu o piesă neagră este o captură);
+  - **capturile**: piesele negre atacate de cel puțin un cal;
+  - **furculițele**: pătratele în care poate muta un cal (atacate de un cal alb și neocupate de piese albe) din care
+    calul ar ataca **cel puțin două** piese negre.
+
+  **Date de intrare**
+
+  8 linii a câte 8 caractere: prima linie este linia 8 a tablei (de la `a8` la `h8`), ultima este linia 1.
+
+  **Date de ieșire**
+
+  ```
+  Albe: 0xHHHHHHHHHHHHHHHH
+  Negre: 0xHHHHHHHHHHHHHHHH
+  Patrate atacate: K
+  Mutari posibile: M
+  Capturi: <patrate>
+  Furculite: <patrate>
+  ```
+  Bitboard-urile au exact 16 cifre hexa, cu litere mari. Pătratele (ex. `c3`) se afișează în ordinea indicilor
+  (`a1`, `b1`, …, `h1`, `a2`, …), fiecare precedat de un spațiu, sau ` -` dacă nu există.
+
+  Apoi harta atacurilor: 8 linii, de la linia 8 la linia 1, fiecare începând cu numărul liniei și un spațiu; o piesă albă
+  se afișează cu litera ei, o piesă neagră cu `X` dacă e atacată și `n` altfel, un pătrat liber cu `*` dacă e atacat și `.`
+  altfel. Ultima linie: două spații și `abcdefgh`.
+
+  **Restricții**
+
+  - orice număr de cai (0 … 64); calculul atacurilor se face cu deplasări și măști, fără a verifica pentru fiecare
+    salt dacă iese de pe tablă.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  ....n...
+  ..n....n
+  ........
+  ...C..n.
+  ........
+  ..n.A...
+  ........
+  .C......
+  ```
+
+  Ieșire (stdout):
+  ```
+  Albe: 0x0000000800100002
+  Negre: 0x1084004000040000
+  Patrate atacate: 10
+  Mutari posibile: 10
+  Capturi: c3 c7
+  Furculite: f6
+  8 ....n...
+  7 ..X.*..n
+  6 .*...*..
+  5 ...C..n.
+  4 .*...*..
+  3 *.X.A...
+  2 ...*....
+  1 .C......
+    abcdefgh
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+
+  #define COL_A 0x0101010101010101ULL   /* toate patratele de pe coloana a */
+
+  uint64_t atac_cai(uint64_t cai)
+  {
+      /* TODO: 8 deplasari, fiecare filtrata cu masca potrivita */
+      return 0;
+  }
+
+  int numara_biti(uint64_t x)
+  {
+      /* TODO */
+      return 0;
+  }
+
+  int main(void)
+  {
+      char rand[8][16];
+      uint64_t cai = 0, albe = 0, negre = 0;
+
+      for (int r = 7; r >= 0; r--) {   /* primul rand citit este linia 8 */
+          scanf("%15s", rand[r]);
+          /* TODO: seteaza bitii r * 8 + f in cai / albe / negre */
+      }
+      /* TODO: atacuri, mutari, capturi, furculite, harta */
+      return 0;
+  }
+hints:
+  - "Bitul pătratului (r, f) este ((uint64_t)1) << (r * 8 + f). Coloana a este masca 0x0101010101010101 (bitul 0 din fiecare octet); coloana b este aceeași mască deplasată cu 1, coloana h deplasată cu 7."
+  - "Un salt spre dreapta (+17, +10, -6, -15) nu poate ajunge pe coloana a (pentru +10 și -6, nici pe b), iar unul spre stânga (+15, +6, -10, -17) nu poate ajunge pe coloana h (sau pe g și h). Fiecare deplasare se filtrează cu ȘI cu negata acestor coloane; atacurile tuturor cailor sunt SAU-ul celor 8 rezultate."
+  - "Mutările se numără pe fiecare cal separat (un pătrat atacat de doi cai înseamnă două mutări): pentru fiecare bit i din cai, numără biții din atac_cai(bitboard-ul cu doar bitul i) & ~albe. Pentru furculițe, aplică aceeași funcție unui cal imaginar pus pe fiecare pătrat destinație și numără biții din rezultat & negre."
+pitfalls:
+  - "1 << 40 pe int este comportament nedefinit; constanta trebuie să fie pe 64 de biți: (uint64_t)1 << 40 sau 1ULL << 40."
+  - "Fără măști, un cal de pe h4 „atacă” a7, b6, b4 și a3 (saltul trece peste marginea tablei)."
+  - "Afișarea cu %X a unui uint64_t este greșită pe 32 de biți; convertește la unsigned long long și folosește %016llX."

@@ -1,0 +1,123 @@
+id: lab11-p17-obiect-json
+lab: lab11
+number: 17
+title: "Obiecte JSON cu o funcție variadică"
+difficulty: 3
+estimated_minutes: 40
+concepts: [funcție variadică, va_list, va_start, va_arg, va_end, valoare terminator, promovarea argumentelor, switch]
+statement: |
+  Platforma facultății trimite datele studenților către alte aplicații în format **JSON**, de exemplu
+  `{"nume": "Ana", "an": 1, "bursier": true}`. Scrie o funcție variadică ce afișează un astfel de obiect
+  pornind de la o listă de câmpuri de **tipuri diferite**:
+
+  ```c
+  int json_obiect(const char *cheie, ...);
+  ```
+
+  Argumentele vin în grupuri `cheie, tip, valoare`: `cheie` este un `char *` (numele câmpului), `tip` este un
+  caracter, iar tipul valorii depinde de `tip`. Lista se termină cu o cheie `(char *)NULL`.
+
+  | `tip` | valoare | se afișează |
+  |---|---|---|
+  | `'d'` | `int` | numărul |
+  | `'f'` | număr real (`double`, sau `float`) | cu exact două zecimale |
+  | `'b'` | `int` | `true` dacă valoarea e nenulă, altfel `false` |
+  | `'c'` | caracter | șir JSON de un caracter, de exemplu `"A"` |
+  | `'s'` | `char *` | șir JSON; dacă pointerul este `NULL`, `null` |
+  | `'n'` | — (**fără** valoare în listă) | `null` |
+
+  Un **șir JSON** se afișează între ghilimele, iar fiecare `"` sau `\` din el este precedat de un `\`
+  (`Ion"Bebe"` devine `"Ion\"Bebe\""`).
+
+  Formatul: `{`, apoi câmpurile `"cheie": valoare` separate prin `, `, apoi `}` și `'\n'`; obiectul fără câmpuri este `{}`.
+  Funcția întoarce numărul de câmpuri afișate. Dacă întâlnește un `tip` necunoscut, nu afișează nimic din acel
+  câmp, închide obiectul (`}` și `'\n'`) și întoarce `-1` (nu știe câte argumente ar mai trebui citite).
+
+  Funcția `main` din schelet (nemodificată) citește studenți și apelează `json_obiect`. Observă că `medie` este
+  `float`, iar `nume[0]` este `char`.
+
+  **Date de intrare**
+
+  Linii `nume an medie bursier`, până la sfârșitul intrării sau la prima linie invalidă.
+
+  **Date de ieșire**
+
+  Cele afișate de `main` și de `json_obiect`.
+
+  **Restricții**
+
+  - `nume` are cel mult 63 de caractere ASCII, fără spații (poate conține `"` și `\`); `an` și `bursier` sunt întregi,
+    `medie` este un număr real cu cel mult 3 zecimale.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  Ana_Pop 1 9.5 1
+  Dan 3 7.25 0
+  ```
+
+  Ieșire (stdout):
+  ```
+  {}
+  -> 0 campuri
+  {"nume": "Ana_Pop", "an": 1, "medie": 9.50, "bursier": true, "initiala": "A"}
+  -> 5 campuri
+  {"an": 1, "restante": null, "sef": "da"}
+  -> 3 campuri
+  {"nume": "Dan", "an": 3, "medie": 7.25, "bursier": false, "initiala": "D"}
+  -> 5 campuri
+  {"an": 3, "restante": null, "sef": null}
+  -> 3 campuri
+  {"cale": "C:\\temp\\\"x\"", "nota": 10}
+  -> -1 campuri
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdarg.h>
+  #include <string.h>
+
+  // afiseaza s intre ghilimele, cu " si \ precedate de backslash
+  void afiseaza_sir_json(const char *s)
+  {
+      // TODO
+  }
+
+  // lista: cheie, tip, [valoare], cheie, tip, [valoare], ..., (char *)NULL
+  // intoarce numarul de campuri afisate sau -1 la un tip necunoscut
+  int json_obiect(const char *cheie, ...)
+  {
+      // TODO
+      return 0;
+  }
+
+  // ---- de aici in jos este codul dat in enunt (nu se modifica) ----
+  int main(void)
+  {
+      char nume[64];
+      int an, bursier, n;
+      float medie;
+
+      n = json_obiect((char *)NULL);
+      printf("-> %d campuri\n", n);
+      while (scanf("%63s %d %f %d", nume, &an, &medie, &bursier) == 4) {
+          n = json_obiect("nume", 's', nume, "an", 'd', an, "medie", 'f', medie,
+                          "bursier", 'b', bursier, "initiala", 'c', nume[0], (char *)NULL);
+          printf("-> %d campuri\n", n);
+          n = json_obiect("an", 'd', an, "restante", 'n',
+                          "sef", 's', an == 1 ? "da" : (char *)NULL, (char *)NULL);
+          printf("-> %d campuri\n", n);
+      }
+      n = json_obiect("cale", 's', "C:\\temp\\\"x\"", "nota", 'd', 10, "x", '?', 1, (char *)NULL);
+      printf("-> %d campuri\n", n);
+      return 0;
+  }
+hints:
+  - "Lista nu are un număr fix de argumente și nici un singur tip: la fiecare pas citești întâi tipul și abia apoi știi cu ce tip să apelezi va_arg pentru valoare. Bucla se oprește când cheia citită este NULL."
+  - "Tiparul buclei: cât timp cheie != NULL: tip = va_arg(args, int); afișează separatorul și cheia; switch (tip) pentru valoare; apoi cheie = va_arg(args, char *). Prima cheie este parametrul fix, deci va_start(args, cheie)."
+  - "Promovarea argumentelor: un char sau un caracter ca 'd' ajunge în funcție ca int, iar un float ca double — deci va_arg(args, int) pentru tip și pentru 'c', va_arg(args, double) pentru 'f'. Verifică tipul înainte de a afișa cheia, ca la un tip necunoscut să nu rămână un câmp pe jumătate."
+pitfalls:
+  - "va_arg(args, char) sau va_arg(args, float) sunt comportament nedefinit: tipurile mici sunt promovate."
+  - "Pentru 'n' nu se citește nicio valoare — altfel toată lista se decalează și următoarea cheie e citită greșit."
+  - "Terminatorul trebuie transmis ca (char *)NULL, nu 0 sau NULL simplu (NULL poate fi un int 0)."
+  - "La un șir NULL (tip 's'), strlen sau afișarea cu %s pe pointer nul duce la crash; afișează null."

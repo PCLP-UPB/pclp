@@ -1,0 +1,4 @@
+emite 16383 31 127 1 copil
+emite 1 1 1 2 fara
+verifica FFFFFFFF
+verifica 00000000

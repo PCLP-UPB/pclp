@@ -1,0 +1,11 @@
+zigzag 0 -> 0
+zigzag -1 -> 1
+zigzag 1 -> 2
+zigzag 9223372036854775807 -> 18446744073709551614
+zigzag -9223372036854775808 -> 18446744073709551615
+varint 0 -> 00
+varint 127 -> 7F
+varint 128 -> 80 01
+varint 16383 -> FF 7F
+varint 16384 -> 80 80 01
+varint 18446744073709551615 -> FF FF FF FF FF FF FF FF FF 01

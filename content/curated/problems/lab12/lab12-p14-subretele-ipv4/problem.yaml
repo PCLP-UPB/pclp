@@ -1,0 +1,99 @@
+id: lab12-p14-subretele-ipv4
+lab: lab12
+number: 14
+title: "Calculator de subrețele IPv4"
+difficulty: 2
+estimated_minutes: 25
+concepts: [mască, deplasare la stânga, deplasare la dreapta, ȘI pe biți, SAU pe biți, negare pe biți, comportament nedefinit, unsigned]
+statement: |
+  O adresă IPv4 este un număr pe 32 de biți, scris ca 4 octeți în zecimal: `a.b.c.d`, unde `a` ocupă biții 31–24,
+  `b` biții 23–16, `c` biții 15–8 și `d` biții 7–0. Notația **CIDR** `a.b.c.d/p` spune că primii `p` biți (cei mai
+  semnificativi) identifică rețeaua, iar restul de `32 - p` biți identifică un calculator din rețea.
+
+  Pentru fiecare adresă, calculează:
+
+  - **masca de rețea**: `p` biți de 1 urmați de `32 - p` biți de 0 (pentru `/26`: `255.255.255.192`);
+  - **adresa rețelei**: adresa cu toți biții de calculator puși pe 0;
+  - **adresa de broadcast**: adresa cu toți biții de calculator puși pe 1;
+  - numărul total de **adrese** din rețea: `2^(32 - p)`;
+  - intervalul de **gazde** utilizabile: de la adresa rețelei + 1 până la broadcast − 1, doar pentru `p ≤ 30`
+    (pentru `/31` și `/32` se afișează `-`).
+
+  Toate calculele se fac pe un `uint32_t`, cu operații pe biți.
+
+  **Date de intrare**
+
+  Câte o adresă pe linie, de forma `a.b.c.d/p`, până la sfârșitul intrării.
+
+  **Date de ieșire**
+
+  Pentru fiecare adresă corectă:
+  ```
+  a.b.c.d/p
+    masca: ...
+    retea: ...
+    broadcast: ...
+    adrese: N
+    gazde: X - Y
+  ```
+  Dacă un octet este mai mare decât 255 sau `p > 32`, se afișează o singură linie: `a.b.c.d/p: invalid`.
+
+  **Restricții**
+
+  - toate numerele de pe o linie sunt naturale, cu cel mult 3 cifre și fără zerouri în față; cel mult 1000 de linii.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  192.168.1.130/26
+  10.0.0.1/8
+  ```
+
+  Ieșire (stdout):
+  ```
+  192.168.1.130/26
+    masca: 255.255.255.192
+    retea: 192.168.1.128
+    broadcast: 192.168.1.191
+    adrese: 64
+    gazde: 192.168.1.129 - 192.168.1.190
+  10.0.0.1/8
+    masca: 255.0.0.0
+    retea: 10.0.0.0
+    broadcast: 10.255.255.255
+    adrese: 16777216
+    gazde: 10.0.0.1 - 10.255.255.254
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+
+  void afiseaza_ip(uint32_t ip)
+  {
+      /* TODO: cei 4 octeti, de la bitii 31..24 la bitii 7..0 */
+  }
+
+  uint32_t masca_retea(unsigned int p)
+  {
+      /* TODO: p biti de 1 in partea de sus (atentie la p = 0) */
+      return 0;
+  }
+
+  int main(void)
+  {
+      unsigned int a, b, c, d, p;
+
+      while (scanf("%u.%u.%u.%u/%u", &a, &b, &c, &d, &p) == 5) {
+          /* TODO: validare, apoi masca, retea, broadcast, adrese, gazde */
+      }
+      return 0;
+  }
+hints:
+  - "Adresa se compune din octeți prin deplasări și SAU: (a << 24) | (b << 16) | (c << 8) | d, pe uint32_t. Octetul k (de la dreapta) se extrage cu (ip >> (8 * k)) & 0xFF."
+  - "Masca cu p biți de 1 sus se poate obține deplasând la stânga un număr cu toți biții 1 (UINT32_MAX) cu 32 - p poziții. Rețeaua este ip & masca, broadcastul este retea | ~masca."
+  - "Pentru p = 0 deplasarea ar fi cu 32 de poziții — comportament nedefinit în C (pe x86 rezultatul este adesea neschimbat, nu 0), deci tratează separat acest caz. Numărul de adrese, 2^32 pentru /0, nu încape pe 32 de biți: calculează-l pe uint64_t."
+pitfalls:
+  - "a << 24 pe int cu a ≥ 128 depășește domeniul cu semn; convertește întâi la uint32_t."
+  - "UINT32_MAX << 32 (pentru /0) nu dă 0 pe toate platformele — este comportament nedefinit."
+  - "Gazdele pentru /31 și /32 nu există în convenția de aici: retea + 1 ar depăși broadcastul."

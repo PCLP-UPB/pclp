@@ -1,0 +1,47 @@
+20 25 40
+Curs00 1 7
+Curs01 3 17
+Curs02 7 10
+Curs03 1 12
+Curs04 7 2
+Curs05 7 8
+Curs06 5 18
+Curs07 7 9
+Curs08 6 7
+Curs09 2 14
+Curs10 4 7
+Curs11 6 15
+Curs12 5 7
+Curs13 4 8
+Curs14 3 1
+Curs15 1 0
+Curs16 4 10
+Curs17 2 10
+Curs18 6 14
+Curs19 4 14
+25
+Curs00 Curs02
+Curs00 Curs04
+Curs00 Curs18
+Curs01 Curs04
+Curs02 Curs12
+Curs02 Curs14
+Curs02 Curs19
+Curs03 Curs07
+Curs04 Curs05
+Curs05 Curs09
+Curs05 Curs11
+Curs05 Curs14
+Curs05 Curs19
+Curs06 Curs19
+Curs07 Curs12
+Curs07 Curs17
+Curs08 Curs09
+Curs08 Curs11
+Curs09 Curs13
+Curs09 Curs15
+Curs10 Curs17
+Curs12 Curs14
+Curs13 Curs15
+Curs15 Curs16
+Curs16 Curs19

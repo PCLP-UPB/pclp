@@ -1,0 +1,122 @@
+id: lab12-p11-efecte-personaj
+lab: lab12
+number: 11
+title: "Efectele personajului din joc"
+difficulty: 1
+estimated_minutes: 15
+concepts: [setarea unui bit, resetarea unui bit, testarea unui bit, SAU-EXCLUSIV pe biți, negare pe biți, mască, atribuire compusă pe biți, unsigned]
+statement: |
+  Într-un joc de tip RPG, efectele active ale personajului (bonusuri și blesteme) sunt ținute într-un singur octet,
+  câte un bit pentru fiecare efect:
+
+  | bit | efect | bit | efect |
+  |---|---|---|---|
+  | 0 | `SCUT` | 4 | `OTRAVIT` |
+  | 1 | `INVIZIBIL` | 5 | `INGHETAT` |
+  | 2 | `ZBOR` | 6 | `ORBIT` |
+  | 3 | `VITEZA` | 7 | `BLESTEMAT` |
+
+  Efectele de pe biții 4–7 sunt **negative**. Starea se modifică prin comenzi:
+
+  | comandă | efect |
+  |---|---|
+  | `+ EFECT` | efectul devine activ |
+  | `- EFECT` | efectul dispare |
+  | `~ EFECT` | efectul se comută (activ ↔ inactiv) |
+  | `? EFECT` | afișează `EFECT: da` sau `EFECT: nu` (starea nu se schimbă) |
+  | `curata` | poțiunea de curățare: dispar **toate** efectele negative, cele pozitive rămân |
+  | `stare` | afișează starea |
+
+  Starea se ține într-o variabilă de tip `uint8_t` (din `<stdint.h>`) și se modifică **doar cu operații pe biți**.
+
+  **Date de intrare**
+
+  Pe prima linie, starea inițială ca număr natural (valoarea octetului). Apoi comenzi, până la sfârșitul intrării.
+  Numele efectelor se scriu exact ca în tabel (cu majuscule).
+
+  **Date de ieșire**
+
+  - la început și după fiecare comandă `+`, `-`, `~`, `curata`, `stare`, o linie cu starea:
+    `[bbbbbbbb]` (biții de la bitul 7 la bitul 0), apoi numele efectelor active, în ordinea biților (de la bitul 0),
+    fiecare precedat de un spațiu, sau ` -` dacă nu e activ niciun efect;
+  - pentru `?`: `EFECT: da` sau `EFECT: nu`;
+  - un nume de efect inexistent: `Efect necunoscut: <nume>` (starea nu se schimbă);
+  - orice alt cuvânt în locul comenzii: `Comanda necunoscuta: <cuvant>` (cuvântul nu are argument).
+
+  **Restricții**
+
+  - starea inițială este între 0 și 255; cel mult 1000 de comenzi.
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  1
+  + ZBOR
+  + OTRAVIT
+  ? SCUT
+  ~ SCUT
+  + ORBIT
+  curata
+  ? OTRAVIT
+  + TELEPORTARE
+  ```
+
+  Ieșire (stdout):
+  ```
+  [00000001] SCUT
+  [00000101] SCUT ZBOR
+  [00010101] SCUT ZBOR OTRAVIT
+  SCUT: da
+  [00010100] ZBOR OTRAVIT
+  [01010100] ZBOR OTRAVIT ORBIT
+  [00000100] ZBOR
+  OTRAVIT: nu
+  Efect necunoscut: TELEPORTARE
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <string.h>
+
+  #define NR_EFECTE 8
+
+  const char *nume_efecte[NR_EFECTE] = {
+      "SCUT", "INVIZIBIL", "ZBOR", "VITEZA",
+      "OTRAVIT", "INGHETAT", "ORBIT", "BLESTEMAT"
+  };
+
+  int indice_efect(const char *nume)
+  {
+      /* TODO: pozitia numelui in nume_efecte, sau -1 */
+      return -1;
+  }
+
+  void afiseaza_stare(uint8_t stare)
+  {
+      /* TODO: [bbbbbbbb] si numele efectelor active */
+  }
+
+  int main(void)
+  {
+      unsigned int initial;
+      char cmd[32], nume[32];
+
+      if (scanf("%u", &initial) != 1)
+          return 1;
+      uint8_t stare = (uint8_t)initial;
+      afiseaza_stare(stare);
+
+      while (scanf("%31s", cmd) == 1) {
+          /* TODO: curata, stare, apoi + - ~ ? urmate de un nume de efect */
+      }
+      return 0;
+  }
+hints:
+  - "Efectul cu indicele i corespunde măștii 1u << i. Găsește indicele căutând numele într-un vector de șiruri, cu strcmp."
+  - "Activare: stare | masca; dezactivare: stare & ~masca; comutare: stare ^ masca; test: (stare & masca) != 0. Pentru afișare, parcurge biții de la 7 la 0 cu (stare >> i) & 1."
+  - "Toate efectele negative formează masca 0xF0 (biții 4–7). Poțiunea de curățare înseamnă să ștergi deodată acești biți: o singură operație ȘI cu negata măștii."
+pitfalls:
+  - "stare & masca == 0 se evaluează ca stare & (masca == 0) — pune paranteze: (stare & masca) == 0."
+  - "La dezactivare se neagă masca, nu starea: stare & ~masca, nu ~stare & masca."
+  - "~ aplicat unui uint8_t produce un int cu toți biții de sus setați; la atribuirea înapoi în uint8_t se păstrează doar octetul de jos, dar la comparații sau afișări directe rezultatul nu mai e cel așteptat."

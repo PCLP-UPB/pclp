@@ -1,0 +1,20 @@
+MAX_CAMERE = 20
+nume = "hol"
+lungime * latime = 90000
+2 * (lungime + latime) = 1200
+lungime * latime / 10000.0 = 9.00
+[OK] lungime >= latime
+[OK] lungime * latime >= 90000 && latime >= 250
+nume = "dormitor"
+lungime * latime = 90000
+2 * (lungime + latime) = 1220
+lungime * latime / 10000.0 = 9.00
+[OK] lungime >= latime
+[OK] lungime * latime >= 90000 && latime >= 250
+nume = "camara"
+lungime * latime = 9000
+2 * (lungime + latime) = 380
+lungime * latime / 10000.0 = 0.90
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nr = 3

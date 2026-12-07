@@ -1,0 +1,8 @@
+[DEBUG] citire #1: hol = 21.5
+[DEBUG] citire #2: server = 30.0
+[AVERTISMENT] server: temperatura ridicata (30.0 >= 30)
+[DEBUG] citire #3: cuptor = 50.0
+[EROARE] cuptor: SUPRAINCALZIRE 50.0, opresc ventilatorul
+[INFO] 3 citiri, 1 alarme (33%)
+[DEBUG] gata
+Afisate: DEBUG=4 INFO=1 AVERTISMENT=1 EROARE=1; ascunse: 0

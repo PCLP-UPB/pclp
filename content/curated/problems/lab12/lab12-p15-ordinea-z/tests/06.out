@@ -1,0 +1,9 @@
+cod 7 7 -> 63
+vecin 63 E -> 106 (8 7)
+vecin 106 S -> 192 (8 8)
+vecin 120 V -> 109 (11 6)
+vecin 117 N -> 95 (15 3)
+vecin 0 N -> in afara hartii
+vecin 1 S -> 3 (1 1)
+vecin 2 E -> 3 (1 1)
+vecin 3 V -> 2 (0 1)

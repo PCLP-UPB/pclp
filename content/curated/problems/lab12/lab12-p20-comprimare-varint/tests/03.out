@@ -1,0 +1,4 @@
+comprima 4 -> 36 octeti (in loc de 32): 80 80 A0 F6 F4 AC DB E0 1B FF FF BF EC E9 D9 B6 C1 37 80 80 C0 EC E9 D9 B6 C1 37 FF FF 9F F6 F4 AC DB E0 1B
+comprima 1 -> 1 octeti (in loc de 8): 00
+comprima 1 -> 1 octeti (in loc de 8): 01
+comprima 3 -> 3 octeti (in loc de 24): 0A 00 00

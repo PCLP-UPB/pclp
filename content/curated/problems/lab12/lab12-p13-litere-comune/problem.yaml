@@ -1,0 +1,115 @@
+id: lab12-p13-litere-comune
+lab: lab12
+number: 13
+title: "Literele cuvintelor ca mulțimi pe biți"
+difficulty: 2
+estimated_minutes: 25
+concepts: [bitset, mască, setarea unui bit, testarea unui bit, ȘI pe biți, SAU pe biți, negare pe biți, tolower]
+statement: |
+  Pentru un joc de cuvinte, fiecare cuvânt este redus la **mulțimea literelor** lui, fără a ține cont de majuscule și
+  de câte ori apare o literă. O astfel de mulțime încape într-un singur `uint32_t`: bitul `i` este 1 dacă litera
+  `'a' + i` apare în cuvânt (`a` = bitul 0, …, `z` = bitul 25). De exemplu, `lab` are biții 0 (`a`), 1 (`b`) și
+  11 (`l`), deci masca `0x0000803`.
+
+  Cu măștile cuvintelor, toate întrebările de mai jos devin operații pe biți:
+
+  - câte litere distincte are fiecare cuvânt;
+  - literele care apar în **toate** cuvintele;
+  - literele care apar în **cel puțin un** cuvânt;
+  - literele care **nu apar** în niciun cuvânt și dacă textul este o **pangramă** (conține toate cele 26 de litere);
+  - câte perechi de cuvinte (`i < j`) **nu au nicio literă comună**.
+
+  **Date de intrare**
+
+  Pe prima linie `n`, apoi `n` cuvinte separate prin spații albe.
+
+  **Date de ieșire**
+
+  - pentru fiecare cuvânt, în ordinea citirii: `<cuvant>: K litere distincte (0xHHHHHHH)` — masca în hexazecimal
+    pe exact 7 cifre, cu litere mari;
+  - apoi liniile:
+    ```
+    In toate cuvintele: <litere>
+    In cel putin unul: <litere>
+    Lipsesc: <litere>
+    Pangrama: da|nu
+    Perechi fara litere comune: P
+    ```
+    unde `<litere>` sunt literele mici ale mulțimii, în ordine alfabetică, lipite (ex. `aelr`), sau `-` pentru
+    mulțimea vidă.
+
+  **Restricții**
+
+  - 1 ≤ n ≤ 1000; cuvintele au între 1 și 50 de caractere și conțin doar litere englezești (mari sau mici).
+
+  **Exemplu**
+
+  Intrare (stdin):
+  ```
+  4
+  programare
+  Calculator
+  lab
+  mouse
+  ```
+
+  Ieșire (stdout):
+  ```
+  programare: 7 litere distincte (0x002D051)
+  Calculator: 7 litere distincte (0x01A4805)
+  lab: 3 litere distincte (0x0000803)
+  mouse: 5 litere distincte (0x0145010)
+  In toate cuvintele: -
+  In cel putin unul: abceglmoprstu
+  Lipsesc: dfhijknqvwxyz
+  Pangrama: nu
+  Perechi fara litere comune: 1
+  ```
+starter: |
+  #include <stdio.h>
+  #include <stdint.h>
+  #include <ctype.h>
+
+  #define NMAX 1000
+  #define TOATE_LITERELE ((1u << 26) - 1)
+
+  uint32_t masca_cuvant(const char *s)
+  {
+      /* TODO: cate un bit pentru fiecare litera */
+      return 0;
+  }
+
+  int numara_biti(uint32_t m)
+  {
+      /* TODO */
+      return 0;
+  }
+
+  void afiseaza_litere(const char *eticheta, uint32_t m)
+  {
+      /* TODO: "<eticheta>: " urmat de litere sau de "-" */
+  }
+
+  int main(void)
+  {
+      int n;
+      char cuv[51];
+      uint32_t masti[NMAX];
+
+      if (scanf("%d", &n) != 1)
+          return 1;
+      for (int i = 0; i < n; i++) {
+          scanf("%50s", cuv);
+          /* TODO */
+      }
+      /* TODO: intersectia, reuniunea, literele lipsa, pangrama, perechile disjuncte */
+      return 0;
+  }
+hints:
+  - "Masca unui cuvânt se construiește cu SAU: pentru fiecare literă c, m |= 1u << (tolower(c) - 'a'). Literele repetate setează același bit, deci nu trebuie tratate separat."
+  - "Intersecția tuturor măștilor (pornind de la mulțimea plină, cu toți cei 26 de biți) dă literele comune; reuniunea (pornind de la 0) dă literele folosite. Literele lipsă sunt complementul reuniunii, păstrat doar pe cei 26 de biți."
+  - "Două cuvinte nu au litere comune exact când (masti[i] & masti[j]) == 0. Ține măștile într-un vector și verifică toate perechile cu două bucle. Numărul de litere distincte este numărul de biți de 1 al măștii (truc: m &= m - 1 șterge un bit)."
+pitfalls:
+  - "~reuniune setează și biții 26–31; fără & cu masca celor 26 de litere, verificarea pangramei sau afișarea lipsurilor dă rezultate greșite."
+  - "Fără tolower, A și a ar fi litere diferite (și 'A' - 'a' este negativ — deplasare cu un număr negativ, comportament nedefinit)."
+  - "Precedența: masti[i] & masti[j] == 0 se evaluează ca masti[i] & (masti[j] == 0)."

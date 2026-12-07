@@ -1,0 +1,122 @@
+MAX_CAMERE = 20
+nume = "c1"
+lungime * latime = 32450
+2 * (lungime + latime) = 810
+lungime * latime / 10000.0 = 3.25
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c2"
+lungime * latime = 34800
+2 * (lungime + latime) = 820
+lungime * latime / 10000.0 = 3.48
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c3"
+lungime * latime = 37050
+2 * (lungime + latime) = 830
+lungime * latime / 10000.0 = 3.71
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c4"
+lungime * latime = 39200
+2 * (lungime + latime) = 840
+lungime * latime / 10000.0 = 3.92
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c5"
+lungime * latime = 41250
+2 * (lungime + latime) = 850
+lungime * latime / 10000.0 = 4.12
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c6"
+lungime * latime = 43200
+2 * (lungime + latime) = 860
+lungime * latime / 10000.0 = 4.32
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c7"
+lungime * latime = 45050
+2 * (lungime + latime) = 870
+lungime * latime / 10000.0 = 4.50
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c8"
+lungime * latime = 46800
+2 * (lungime + latime) = 880
+lungime * latime / 10000.0 = 4.68
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c9"
+lungime * latime = 48450
+2 * (lungime + latime) = 890
+lungime * latime / 10000.0 = 4.84
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c10"
+lungime * latime = 50000
+2 * (lungime + latime) = 900
+lungime * latime / 10000.0 = 5.00
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c11"
+lungime * latime = 51450
+2 * (lungime + latime) = 910
+lungime * latime / 10000.0 = 5.14
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c12"
+lungime * latime = 52800
+2 * (lungime + latime) = 920
+lungime * latime / 10000.0 = 5.28
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c13"
+lungime * latime = 54050
+2 * (lungime + latime) = 930
+lungime * latime / 10000.0 = 5.41
+[ESUAT] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c14"
+lungime * latime = 55200
+2 * (lungime + latime) = 940
+lungime * latime / 10000.0 = 5.52
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c15"
+lungime * latime = 56250
+2 * (lungime + latime) = 950
+lungime * latime / 10000.0 = 5.62
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c16"
+lungime * latime = 57200
+2 * (lungime + latime) = 960
+lungime * latime / 10000.0 = 5.72
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c17"
+lungime * latime = 58050
+2 * (lungime + latime) = 970
+lungime * latime / 10000.0 = 5.80
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c18"
+lungime * latime = 58800
+2 * (lungime + latime) = 980
+lungime * latime / 10000.0 = 5.88
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c19"
+lungime * latime = 59450
+2 * (lungime + latime) = 990
+lungime * latime / 10000.0 = 5.95
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nume = "c20"
+lungime * latime = 60000
+2 * (lungime + latime) = 1000
+lungime * latime / 10000.0 = 6.00
+[OK] lungime >= latime
+[ESUAT] lungime * latime >= 90000 && latime >= 250
+nr = 20

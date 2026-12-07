@@ -1,0 +1,12 @@
+{}
+-> 0 campuri
+{"nume": "\"Q\"", "an": 2, "medie": 9.00, "bursier": false, "initiala": "\""}
+-> 5 campuri
+{"an": 2, "restante": null, "sef": null}
+-> 3 campuri
+{"nume": "\\x", "an": 1, "medie": 1.00, "bursier": true, "initiala": "\\"}
+-> 5 campuri
+{"an": 1, "restante": null, "sef": "da"}
+-> 3 campuri
+{"cale": "C:\\temp\\\"x\"", "nota": 10}
+-> -1 campuri

@@ -1,0 +1,12 @@
+decomprima 2 -> eroare: secventa trunchiata
+decomprima 3 -> eroare: secventa trunchiata
+decomprima 10 -> eroare: valoare in afara domeniului
+decomprima 10 -> eroare: varint prea lung
+decomprima 11 -> eroare: varint prea lung
+decomprima 10 -> 0
+decomprima 9 -> 1000000000000000000
+decomprima 9 -> eroare: valoare in afara domeniului
+decomprima 9 -> -1000000000000000000
+decomprima 9 -> eroare: valoare in afara domeniului
+decomprima 18 -> 1000000000000000000 999999999999999999 999999999999999999 999999999999999999 999999999999999999 999999999999999999 999999999999999999 999999999999999999 999999999999999999 999999999999999999
+decomprima 1 -> 0
